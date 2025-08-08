@@ -1,0 +1,88 @@
+﻿@model List<NominowApp.Models.Jornada>
+@{
+    ViewBag.Title = "Jornadas Generales";
+    var empleados = ViewBag.Empleados as List<SelectListItem>;
+}
+
+<h2 class="mb-6 text-2xl font-semibold">Jornadas Generales</h2>
+
+<!-- Filtro de Empleado -->
+<div class="mb-6">
+    <label for="filtroEmpleado" class="mb-2 block text-sm font-medium">Filtrar por empleado</label>
+    <select id="filtroEmpleado" class="w-full max-w-md rounded border border-gray-300 p-2">
+        <option value="todos">Todos</option>
+        @foreach (var emp in empleados)
+        {
+            <option value="@emp.Value">@emp.Text</option>
+        }
+    </select>
+</div>
+
+<!-- Agrupación por Mes -->
+@{
+    var jornadasPorMes = Model
+        .OrderBy(j => j.fechaJornada)
+        .GroupBy(j => new { j.fechaJornada.Year, j.fechaJornada.Month });
+}
+
+<div id="contenedorJornadas">
+    @foreach (var grupo in jornadasPorMes)
+    {
+        var nombreMes = new DateTime(grupo.Key.Year, grupo.Key.Month, 1).ToString("MMMM yyyy", new System.Globalization.CultureInfo("es-ES"));
+        var idCollapse = $"collapse_{grupo.Key.Year}_{grupo.Key.Month}";
+        var idBoton = $"boton_{grupo.Key.Year}_{grupo.Key.Month}";
+        <div class="mb-4 rounded-md border shadow">
+            <!-- Botón del collapse -->
+            <button type="button"
+                    class="w-full bg-gray-100 p-3 text-left font-semibold hover:bg-gray-200 focus:outline-none"
+                    onclick="document.getElementById('@idCollapse').classList.toggle('hidden')">
+                @nombreMes
+            </button>
+
+            <!-- Contenido del collapse -->
+            <div id="@idCollapse" class="hidden p-4">
+                <div class="overflow-x-auto">
+                    <table class="min-w-full table-auto border border-gray-300 text-sm">
+                        <thead class="bg-gray-200">
+                            <tr>
+                                <th class="p-2 text-left">Empleado</th>
+                                <th class="p-2 text-left">Fecha</th>
+                                <th class="p-2 text-left">Ingreso</th>
+                                <th class="p-2 text-left">Retiro</th>
+                                <th class="p-2 text-left">Horas Totales</th>
+                                <th class="p-2 text-left">Estado</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var jornada in grupo)
+                            {
+                                var claseFila = $"fila-empleado fila-empleado-{jornada.Empleado.Empleado_id}";
+                                <tr class="@claseFila">
+                                    <td class="p-2">@jornada.Empleado.FullName</td>
+                                    <td class="p-2">@jornada.fechaJornada.ToString("dd/MM/yyyy")</td>
+                                    <td class="p-2">@(@jornada.Hora_ingreso?.ToString(@"hh\:mm"))</td>
+                                    <td class="p-2">@(@jornada.Hora_retiro?.ToString(@"hh\:mm"))</td>
+                                    <td class="p-2">@jornada.Horas_totales</td>
+                                    <td class="p-2">@jornada.Status</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+</div>
+
+@section Scripts {
+    <script>
+        document.getElementById('filtroEmpleado').addEventListener('change', function () {
+            var seleccionado = this.value;
+            document.querySelectorAll('.fila-empleado').forEach(fila => {
+                fila.style.display = (seleccionado === 'todos' || fila.classList.contains(`fila-empleado-${seleccionado}`))
+                    ? ''
+                    : 'none';
+            });
+        });
+    </script>
+}

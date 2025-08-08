@@ -1,0 +1,169 @@
+﻿@model dynamic
+@{
+    ViewBag.Title = "Jornadas del día";
+    var programaciones = ViewBag.Programaciones as List<NominowApp.Models.ProgramacionJornada>;
+    var jornadas = ViewBag.Jornadas as List<NominowApp.Models.Jornada>;
+}
+
+<main class="animate-fade-in-up mx-auto w-11/12 max-w-7xl py-8">
+
+    <!-- Encabezado -->
+    <header class="mb-6">
+        <h1 class="text-center text-3xl font-bold text-emerald-800">
+            Jornadas registradas hoy (@DateTime.Today.ToString("dd/MM/yyyy"))
+        </h1>
+        <p class="mt-2 text-center text-emerald-900/70">
+            Crea jornadas desde programaciones disponibles o gestiona las ya registradas.
+        </p>
+    </header>
+
+    <!-- Card: Programaciones disponibles -->
+    <section class="mb-10 rounded-lg bg-white p-6 shadow-lg">
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-emerald-800">Programaciones disponibles</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full table-fixed divide-y divide-gray-200 text-sm">
+                <colgroup>
+                    <col class="w-2/5" />  <!-- Empleado -->
+                    <col class="w-2/5" />  <!-- Turno -->
+                    <col class="w-1/5" />  <!-- Acción -->
+                </colgroup>
+                <thead class="bg-emerald-700 text-white">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold">Empleado</th>
+                        <th class="px-4 py-3 text-left font-semibold">Turno</th>
+                        <th class="px-4 py-3 text-center font-semibold">Acción</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-100 bg-gray-50">
+                    @if (programaciones != null && programaciones.Any())
+                    {
+                        foreach (var p in programaciones)
+                        {
+                            <tr class="transition-colors hover:bg-gray-100">
+                                <td class="truncate px-4 py-3">@p.Empleado.FullName</td>
+                                <td class="truncate px-4 py-3">@p.Turno.InfoTurno</td>
+                                <td class="px-4 py-3">
+                                    <div class="flex justify-center">
+                                        @using (Html.BeginForm("CreateDesdeProgramacion", "Jornadas", FormMethod.Post, new { @class = "inline" }))
+                                        {
+                                            @Html.AntiForgeryToken()
+                                            @Html.Hidden("id", p.ProgramacionJornada_id)
+                                            <button type="submit"
+                                                    class="rounded-md bg-emerald-700 px-4 py-2 font-semibold text-white shadow transition-all hover:translate-y-[1px] hover:bg-emerald-800">
+                                                Crear Jornada
+                                            </button>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="3" class="px-4 py-6">
+                                <div class="text-center text-gray-500">
+                                    No hay programaciones disponibles para hoy.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Card: Jornadas ya registradas -->
+    <section class="rounded-lg bg-white p-6 shadow-lg">
+        <div class="mb-4 flex items-center justify-between">
+            <h2 class="text-2xl font-bold text-emerald-800">Jornadas ya registradas</h2>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full table-fixed divide-y divide-gray-200 text-sm">
+                <colgroup>
+                    <col class="w-2/5" />  <!-- Empleado -->
+                    <col class="w-1/5" />  <!-- Ingreso -->
+                    <col class="w-1/5" />  <!-- Salida -->
+                    <col class="w-1/5" />  <!-- Acciones -->
+                </colgroup>
+                <thead class="bg-emerald-700 text-white">
+                    <tr>
+                        <th class="px-4 py-3 text-left font-semibold">Empleado</th>
+                        <th class="px-4 py-3 text-left font-semibold">Ingreso</th>
+                        <th class="px-4 py-3 text-left font-semibold">Salida</th>
+                        <th class="px-4 py-3 text-center font-semibold">Acciones</th>
+                    </tr>
+                </thead>
+
+                <tbody class="divide-y divide-gray-100 bg-gray-50">
+                    @if (jornadas != null && jornadas.Any())
+                    {
+                        foreach (var j in jornadas)
+                        {
+                            <tr class="transition-colors hover:bg-gray-100">
+                                <td class="truncate px-4 py-3">@j.Empleado.FullName</td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    @(j.Hora_ingreso.Value.ToString(@"hh\:mm"))
+                                </td>
+                                <td class="px-4 py-3 whitespace-nowrap">
+                                    @(j.Hora_retiro.Value.ToString(@"hh\:mm"))
+                                </td>
+                                <td class="px-4 py-3">
+                                    <div class="flex flex-wrap justify-center gap-2">
+                                        @Html.ActionLink(
+                                            "Editar",
+                                            "Edit",
+                                            new { id = j.Jornada_id },
+                                            new { @class = "rounded-md bg-emerald-600 px-3 py-1 font-semibold text-white shadow hover:bg-emerald-700 no-underline" }
+                                        )
+                                        @Html.ActionLink(
+                                            "Detalles",
+                                            "Details",
+                                            new { id = j.Jornada_id },
+                                            new { @class = "rounded-md bg-gray-600 px-3 py-1 font-semibold text-white shadow hover:bg-gray-700 no-underline" }
+                                        )
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    }
+                    else
+                    {
+                        <tr>
+                            <td colspan="4" class="px-4 py-6">
+                                <div class="text-center text-gray-500">
+                                    No hay jornadas registradas para hoy.
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <!-- Navegación secundaria -->
+    <div class="mt-8 flex justify-center gap-4">
+        @Html.ActionLink(
+            "Regresar al Menú",
+            "Menu",
+            "Home",
+            null,
+            new { @class = "rounded-md bg-emerald-700 px-5 py-3 font-semibold text-white shadow hover:bg-emerald-800 no-underline" }
+        )
+    </div>
+    <div class="mt-8 flex justify-center gap-4">
+        @Html.ActionLink(
+            "Ver todas las jornadas",
+            "IndexGeneral",
+            "Jornadas",
+            null,
+            new { @class = "rounded-md bg-emerald-700 px-5 py-3 font-semibold text-white shadow hover:bg-emerald-800 no-underline" }
+        )
+    </div>
+</main>

@@ -1,0 +1,49 @@
+﻿@model NominowApp.Models.CambioTurno
+
+@{
+    ViewBag.Title = "Detalle de Cambio de Turno";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="animate-fade-in mx-auto w-11/12 max-w-3xl px-6 py-10">
+    <h2 class="mb-6 text-2xl font-bold text-gray-800">Detalle del Cambio de Turno</h2>
+
+    <div class="rounded-lg bg-white p-6 shadow-md">
+        <div class="grid grid-cols-1 gap-6 md:grid-cols-2">
+            <div>
+                <label class="block text-sm font-semibold text-gray-600">Empleado a ser reemplazado:</label>
+                <p class="mt-1 text-lg font-medium text-gray-800">@Model.EmpleadoAnterior.FullName</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-600">Empleado que reemplaza:</label>
+                <p class="mt-1 text-lg font-medium text-gray-800">@Model.EmpleadoCambio.FullName</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-600">Programación Origen:</label>
+                <p class="mt-1 text-lg font-medium text-gray-800">@Model.ProgramacionJornadaOrigen.InfoProgramacion</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-600">Programación Destino:</label>
+                <p class="mt-1 text-lg font-medium text-gray-800">@Model.ProgramacionJornadaDestino.InfoProgramacion</p>
+            </div>
+
+            <div>
+                <label class="block text-sm font-semibold text-gray-600">Fecha de Cambio:</label>
+                <p class="mt-1 text-lg font-medium text-gray-800">@Model.FechaCambio.ToString("yyyy-MM-dd")</p>
+            </div>
+
+            <div class="md:col-span-2">
+                <label class="block text-sm font-semibold text-gray-600">Motivo del Cambio:</label>
+                <p class="mt-1 rounded bg-gray-100 p-3 text-gray-700">@Model.Motivo</p>
+            </div>
+        </div>
+
+        <div class="mt-8 flex justify-between">
+            <a href="@Url.Action("Edit", new { id = Model.CambioTurno_id })" class="rounded bg-emerald-600 px-5 py-2 text-white hover:bg-emerald-700">Editar</a>
+            <a href="@Url.Action("Index")" class="rounded bg-gray-400 px-5 py-2 text-white hover:bg-gray-500">Volver al listado</a>
+        </div>
+    </div>
+</section>

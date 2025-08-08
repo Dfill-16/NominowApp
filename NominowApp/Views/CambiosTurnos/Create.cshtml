@@ -1,0 +1,104 @@
+﻿@model NominowApp.Models.CambioTurno
+
+@{
+    ViewBag.Title = "Nuevo Cambio de Turno";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="animate-fade-in mx-auto w-11/12 max-w-4xl py-10">
+    <div class="mb-6">
+        <h2 class="text-3xl font-bold text-gray-800">Registrar Cambio de Turno</h2>
+        <p class="text-gray-500">Completa la información para realizar el registro del reemplazo de jornada.</p>
+    </div>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+
+        <div class="grid grid-cols-1 gap-6 rounded-2xl bg-white p-8 shadow-md md:grid-cols-2">
+            <!-- Empleado anterior -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Empleado a ser reemplazado</label>
+                @Html.DropDownList("EmpleadoAnterior_id", null, "-- Seleccione --", new
+                {
+                    @class = "w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-emerald-600 focus:ring-emerald-600",
+                    onchange = "cargarProgramaciones('EmpleadoAnterior_id', 'ProgramacionJornadaOrigen_id')"
+                })
+                @Html.ValidationMessageFor(model => model.EmpleadoAnterior_id, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Empleado cambio -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Empleado que reemplaza</label>
+                @Html.DropDownList("EmpleadoCambio_id", null, "-- Seleccione --", new
+                {
+                    @class = "w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-emerald-600 focus:ring-emerald-600",
+                    onchange = "cargarProgramaciones('EmpleadoCambio_id', 'ProgramacionJornadaDestino_id')"
+                })
+                @Html.ValidationMessageFor(model => model.EmpleadoCambio_id, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Programación origen -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Programación del empleado reemplazado</label>
+                @Html.DropDownList("ProgramacionJornadaOrigen_id", new SelectList(Enumerable.Empty<SelectListItem>()), "-- Seleccione una programación --", new
+                {
+                    @class = "w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
+                })
+                @Html.ValidationMessageFor(model => model.ProgramacionJornadaOrigen_id, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Programación destino -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Programación del empleado que reemplaza</label>
+                @Html.DropDownList("ProgramacionJornadaDestino_id", new SelectList(Enumerable.Empty<SelectListItem>()), "-- Seleccione una programación --", new
+                {
+                    @class = "w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-emerald-600 focus:ring-emerald-600"
+                })
+                @Html.ValidationMessageFor(model => model.ProgramacionJornadaDestino_id, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Motivo -->
+            <div class="md:col-span-2">
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Motivo del cambio</label>
+                @Html.TextAreaFor(model => model.Motivo, new
+                {
+                    @class = "w-full rounded-lg border border-gray-300 px-3 py-2 shadow-sm focus:border-emerald-600 focus:ring-emerald-600",
+                    rows = 4
+                })
+                @Html.ValidationMessageFor(model => model.Motivo, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+        </div>
+
+        <div class="mt-8 text-center">
+            <button type="submit" class="rounded-lg bg-emerald-700 px-6 py-2 font-semibold text-white shadow transition-colors hover:bg-emerald-800">
+                Registrar Cambio
+            </button>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        function cargarProgramaciones(empleadoSelectId, programacionSelectId) {
+            const empleadoId = document.getElementById(empleadoSelectId).value;
+            const programacionSelect = document.getElementById(programacionSelectId);
+            programacionSelect.innerHTML = '<option>Cargando...</option>';
+
+            fetch('@Url.Action("GetProgramacionesByEmpleado", "CambiosTurnos")?empleadoId=' + empleadoId)
+                .then(res => res.json())
+                .then(data => {
+                    programacionSelect.innerHTML = '<option value="">-- Seleccione una programación --</option>';
+                    data.forEach(p => {
+                        const option = document.createElement('option');
+                        option.value = p.ProgramacionJornada_id;
+                        option.text = p.Info;
+                        programacionSelect.appendChild(option);
+                    });
+                })
+                .catch(() => {
+                    programacionSelect.innerHTML = '<option value="">Error al cargar</option>';
+                });
+        }
+    </script>
+}

@@ -1,0 +1,160 @@
+﻿@model NominowApp.Models.Empleado
+
+@{
+    ViewBag.Title = "Crear Empleado";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        font-family: "Inter", sans-serif;
+    }
+
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+<section class="animate-fade-in flex min-h-screen items-center justify-center bg-emerald-700/60 px-4 py-12">
+    <div class="w-full max-w-6xl rounded-md border bg-white p-8 shadow-md">
+        @using (Html.BeginForm("Create", "Empleados", FormMethod.Post, new { @class = "grid grid-cols-2 gap-6" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <!-- Título -->
+            <div class="col-span-2 mb-2 text-center">
+                <h1 class="text-2xl font-bold text-emerald-700">Crear Empleado</h1>
+                <p class="text-gray-700">Registra un nuevo empleado en Nominow.</p>
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="mt-2 font-semibold text-red-600">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                @Html.ValidationSummary(true, "", new { @class = "text-red-600 font-semibold mt-2" })
+            </div>
+
+            <!-- Campo: Nombre -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Nombre</label>
+                @Html.EditorFor(model => model.Nombre, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Nombre del empleado" } })
+                @Html.ValidationMessageFor(model => model.Nombre, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Apellido -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Apellido</label>
+                @Html.EditorFor(model => model.Apellido, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Apellido del empleado" } })
+                @Html.ValidationMessageFor(model => model.Apellido, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Cédula -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Cédula</label>
+                @Html.EditorFor(model => model.Cedula, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Número de cédula" } })
+                @Html.ValidationMessageFor(model => model.Cedula, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Celular -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Celular</label>
+                @Html.EditorFor(model => model.Celular, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Número de celular" } })
+                @Html.ValidationMessageFor(model => model.Celular, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Tipo de Riesgo ARL -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Tipo de Riesgo ARL</label>
+                @Html.DropDownListFor(model => model.TipoRiesgoArl,
+                    new SelectList(new[] {
+                        new { Value = 1, Text = "Riesgo I" },
+                        new { Value = 2, Text = "Riesgo II" },
+                        new { Value = 3, Text = "Riesgo III" },
+                        new { Value = 4, Text = "Riesgo IV" },
+                        new { Value = 5, Text = "Riesgo V" }
+                    }, "Value", "Text"),
+                    "Seleccione tipo de riesgo",
+                    new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500" })
+                @Html.ValidationMessageFor(model => model.TipoRiesgoArl, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Salario Mensual -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Salario Mensual</label>
+                @Html.EditorFor(model => model.SalarioMensual, new
+                {
+                    htmlAttributes = new
+                    {
+                     @class = "autonumeric-salario bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500",
+                     placeholder = "Salario mensual",
+                     type = "text"
+                    }
+                })
+                @Html.ValidationMessageFor(model => model.SalarioMensual, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Fondo Pensiones-->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Fondo de Pensiones</label>
+                @Html.EditorFor(model => model.FondoPensiones, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Fondo de pensiones", type = "text" } })
+                @Html.ValidationMessageFor(model => model.FondoPensiones, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Porcentaje Bonificación -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Porcentaje Bonificación</label>
+                @Html.EditorFor(model => model.PorcentajeBonificacion, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Porcentaje de bonificación", type = "number", min = "0", max = "100" } })
+                @Html.ValidationMessageFor(model => model.PorcentajeBonificacion, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Empresa -->
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Empresa</label>
+                @Html.DropDownList("Empresa_id", null, "Seleccione una empresa", new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500" })
+                @Html.ValidationMessageFor(model => model.Empresa_id, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Botón -->
+            <div class="col-span-2 mt-4 text-center">
+                <input type="submit"
+                       value="Crear Empleado"
+                       class="btn h-fit w-fit cursor-pointer rounded-md bg-emerald-700 p-4 text-white transition-colors hover:bg-emerald-800" />
+            </div>
+        }
+    </div>
+</section>
+
+<div class="animate-fade-in mx-auto mb-8 flex max-w-6xl flex-row justify-between gap-x-5">
+    @Html.ActionLink("Regresar al Menú", "Menu", "Home", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 w-fit" })
+    @Html.ActionLink("Volver al Index", "Index", "Empleados", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 w-fit" })
+</div>
+
+
+<script src="~/Scripts/libs/autoNumeric.min.js"></script>
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        new AutoNumeric('.autonumeric-salario', {
+            digitGroupSeparator: '.',
+            decimalCharacter: ',',
+            decimalPlaces: 0,
+            unformatOnSubmit: true,
+            modifyValueOnWheel: false,
+            minimumValue: '0',
+            maximumValue: '999999999'
+        });
+    });
+</script>

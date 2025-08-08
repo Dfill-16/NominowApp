@@ -1,0 +1,188 @@
+﻿@model NominowApp.Models.Empleado
+
+@{
+        ViewBag.Title = "Detalles del Empleado";
+        Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        font-family: "Inter", sans-serif;
+    }
+
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+<section class="animate-fade-in m-4 flex w-full justify-center bg-emerald-700/60 p-4">
+    <div class="flex w-full max-w-7xl flex-col items-center space-y-10">
+        <!-- Título principal -->
+        <div class="mb-4 text-center">
+            <h1 class="text-3xl font-bold text-white">Detalles del Empleado</h1>
+            <p class="mt-2 text-emerald-100">Información completa del empleado en Nominow</p>
+        </div>
+
+        <!-- Contenedor conjunto para Datos Personales e Información Laboral -->
+        <div class="flex flex-col items-start justify-center gap-8 lg:flex-row">
+            <!-- Card 1: Datos Personales -->
+            <div class="w-full max-w-xl rounded-lg border bg-white p-6 shadow-md">
+                <div class="mb-4 flex items-center">
+                    <div class="mr-3 h-8 w-3 rounded-full bg-emerald-600"></div>
+                    <h2 class="text-xl font-bold text-emerald-700">Datos Personales</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div class="col-span-2">
+                        <label class="mb-2 block text-sm font-semibold text-gray-700">Nombre Completo</label>
+                        <div class="rounded-md border bg-emerald-700/30 p-3">
+                            <span class="font-bold text-gray-900">@Html.DisplayFor(model => model.FullName)</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-gray-700">Cédula</label>
+                        <div class="rounded-md border bg-emerald-700/30 p-3">
+                            <span class="font-bold text-gray-900">@Html.DisplayFor(model => model.Cedula)</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-gray-700">Celular</label>
+                        <div class="rounded-md border bg-emerald-700/30 p-3">
+                            <span class="font-bold text-gray-900">@Html.DisplayFor(model => model.Celular)</span>
+                        </div>
+                    </div>
+                    <div class="col-span-2">
+                        <label class="mb-2 block text-sm font-semibold text-gray-700">Empresa</label>
+                        <div class="rounded-md border bg-emerald-700/30 p-3">
+                            <span class="font-bold text-gray-900">@Html.DisplayFor(model => model.Empresa.Razon_social)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Card 2: Información Laboral y Financiera -->
+            <div class="w-full max-w-xl rounded-lg border bg-white p-6 shadow-md">
+                <div class="mb-4 flex items-center">
+                    <div class="mr-3 h-8 w-3 rounded-full bg-emerald-600"></div>
+                    <h2 class="text-xl font-bold text-emerald-700">Información Laboral y Financiera</h2>
+                </div>
+
+                <div class="grid grid-cols-2 gap-6">
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-gray-700">Tipo de Riesgo ARL</label>
+                        <div class="rounded-md bg-gray-50 p-3">
+                            <span class="font-medium text-gray-900">
+                                @switch (Model.TipoRiesgoArl)
+                                                                {
+                                                                    case 1 :
+                                <span class="rounded-full border bg-green-100 px-5 py-3 font-semibold text-green-800">Riesgo I</span>
+                                                                        break;
+                                                                    case 2 :
+                                <span class="rounded-full border bg-yellow-100 px-5 py-3 font-semibold text-yellow-800">Riesgo II</span>
+                                                                        break;
+                                                                    case 3 :
+                                <span class="rounded-full border bg-orange-100 px-5 py-3 font-semibold text-orange-800">Riesgo III</span>
+                                                                        break;
+                                                                    case 4 :
+                                <span class="rounded-full border bg-red-100 px-5 py-3 font-semibold text-red-800">Riesgo IV</span>
+                                                                        break;
+                                                                    case 5 :
+                                <span class="rounded-full border bg-purple-100 px-5 py-3 font-semibold text-purple-800">Riesgo V</span>
+                                                                        break;
+                                                                    default:
+                                <span class="rounded-full border bg-gray-100 px-5 py-3 font-semibold text-gray-800">No definido</span>
+                                                                        break;
+                                                                }
+                            </span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-gray-700">Salario Mensual</label>
+                        <div class="rounded-md border border-emerald-200 bg-emerald-50 p-3">
+                            <span class="text-lg font-bold text-emerald-900">$@Html.DisplayFor(model => model.SalarioMensualFormateado)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-gray-700">Porcentaje Bonificación</label>
+                        <div class="rounded-md border border-blue-200 bg-blue-50 p-3">
+                            <span class="font-bold text-blue-900">@Html.DisplayFor(model => model.PorcentajeBonificacionFormateado)</span>
+                        </div>
+                    </div>
+
+                    <div>
+                        <label class="mb-2 block text-sm font-semibold text-gray-700">Porcentaje Deducciones</label>
+                        <div class="rounded-md border border-red-200 bg-red-50 p-3">
+                            <span class="font-bold text-red-900">@Model.PorcentajeDeducciones%</span>
+                        </div>
+                    </div>
+                    <span class="col-span-2 font-medium text-gray-900">Empleado asociado a @Html.DisplayFor(model => model.FondoPensiones)</span>
+                </div>
+            </div>
+        </div>
+
+        <!-- Botones de acción -->
+        <div class="mt-2 flex justify-center gap-4">
+            @Html.ActionLink("Editar", "Edit", new { id = Model.Empleado_id }, new { @class = "bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-3 rounded-md font-semibold transition-colors" })
+            <button data-id="@Model.Empleado_id"
+                    data-info="@Model.FullName"
+                    onclick="abrirModalEliminar(this)"
+                    class="rounded-md bg-red-600 px-6 py-3 font-semibold text-white transition-colors hover:bg-red-700">
+                Eliminar
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- Modal de confirmación -->
+<div id="modalEliminar" class="bg-opacity-50 fixed inset-0 z-50 flex hidden items-center justify-center bg-black">
+    <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+        <h2 class="mb-4 text-xl font-bold text-gray-800">¿Deseas eliminar este empleado?</h2>
+        <p id="programacionInfo" class="mb-6 text-gray-600"></p>
+        <div class="flex justify-end space-x-3">
+            <button onclick="cerrarModal()" class="rounded bg-gray-300 px-4 py-2 text-gray-800 transition-colors hover:bg-gray-400">
+                Cancelar
+            </button>
+            <form id="formEliminar" method="post" action="@Url.Action("DeleteConfirmed", "Empleados")" class="inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="programacionId" />
+                <button type="submit" class="rounded bg-red-600 px-4 py-2 text-white transition-colors hover:bg-red-700">
+                    Confirmar eliminación
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<div class="animate-fade-in flex flex-row justify-between gap-x-5 place-self-center">
+    @Html.ActionLink("Regresar al Menú", "Menu", "Home", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 place-self-center mx-auto w-fit" })
+    @Html.ActionLink("Volver", "Index", "Empleados", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 w-fit place-self-center mx-auto" })
+</div>
+
+<script>
+    function abrirModalEliminar(button) {
+        const id = button.dataset.id;
+        const info = button.dataset.info;
+
+        document.getElementById("programacionId").value = id;
+        document.getElementById("programacionInfo").textContent = info;
+        document.getElementById("modalEliminar").classList.remove("hidden");
+    }
+
+    function cerrarModal() {
+        document.getElementById("modalEliminar").classList.add("hidden");
+    }
+</script>

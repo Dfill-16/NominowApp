@@ -1,0 +1,74 @@
+﻿@{
+    ViewBag.Title = "Menu";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+<!-- CONTENIDO PRINCIPAL -->
+<main class="animate-fade-in grid grid-cols-1 gap-4 px-6 py-6 sm:grid-cols-2 lg:grid-cols-4">
+    <!-- Botones -->
+    <a href="@Url.Action("Index", "Empresas")" class="grid grid-cols-3 grid-rows-2 rounded-md border-2 bg-emerald-600/55 p-6 text-white no-underline shadow transition-all hover:translate-y-2 hover:scale-105 hover:border-white hover:bg-emerald-600">
+        <h1 class="col-span-2 text-2xl font-bold">Empresa</h1>
+        <p class="col-span-2 row-start-2 text-gray-700">Accede a la gestión de empresas.</p>
+        <img src="~/assets/empresa.svg" alt="Empresa" class="col-span-1 row-span-2 mx-auto my-auto h-20 w-20 object-contain" />
+    </a>
+
+    <a href="@Url.Action("Index", "Empleados")" class="grid grid-cols-3 grid-rows-2 rounded-md border-2 bg-emerald-600/55 p-6 text-white no-underline shadow transition-all hover:-translate-x-2 hover:scale-105 hover:border-white hover:bg-emerald-600">
+        <h1 class="col-span-2 text-2xl font-bold">Empleados</h1>
+        <p class="col-span-2 row-start-2 text-gray-700">Gestiona los empleados fácilmente.</p>
+        <img src="~/assets/empleado.svg" alt="Empleados" class="col-span-1 row-span-2 mx-auto my-auto h-20 w-20 object-contain" />
+    </a>
+
+    <a href="@Url.Action("Index", "Turnos")" class="grid grid-cols-3 grid-rows-2 rounded-md border-2 bg-emerald-600/55 p-6 text-white no-underline shadow transition-all hover:translate-x-2 hover:scale-105 hover:border-white hover:bg-emerald-600">
+        <h1 class="col-span-2 text-2xl font-bold">Turnos</h1>
+        <p class="col-span-2 row-start-2 text-gray-700">Organiza turnos con precisión.</p>
+        <img src="~/assets/turnos.svg" alt="Turnos" class="col-span-1 row-span-2 mx-auto my-auto h-20 w-20 object-contain" />
+    </a>
+
+    <a href="@Url.Action("Index", "Jornadas")" class="grid grid-cols-3 grid-rows-2 rounded-md border-2 bg-emerald-600/55 p-6 text-white no-underline shadow transition-all hover:translate-y-2 hover:scale-105 hover:border-white hover:bg-emerald-600">
+        <h1 class="col-span-2 text-2xl font-bold">Jornadas</h1>
+        <p class="col-span-2 row-start-2 text-gray-700">Administra las jornadas laborales.</p>
+        <img src="~/assets/jornada.svg" alt="Jornadas" class="col-span-1 row-span-2 mx-auto my-auto h-20 w-20 object-contain" />
+    </a>
+
+    <a href="@Url.Action("Index", "ProgramacionesJornada")" class="grid grid-cols-3 grid-rows-2 rounded-md border-2 bg-emerald-600/55 p-6 text-white no-underline shadow transition-all hover:translate-y-2 hover:scale-105 hover:border-white hover:bg-emerald-600">
+        <h1 class="col-span-2 text-2xl font-bold">Programaciones</h1>
+        <p class="col-span-2 row-start-2 text-gray-700">Registra la asistencia y horarios.</p>
+        <img src="~/assets/programaciones.svg" alt="Programaciones" class="col-span-1 row-span-2 mx-auto my-auto h-20 w-20 object-contain" />
+    </a>
+    
+    <a href="@Url.Action("Index", "CambiosTurnos")" class="grid grid-cols-3 grid-rows-2 rounded-md border-2 bg-emerald-600/55 p-6 text-white no-underline shadow transition-all hover:translate-y-2 hover:scale-105 hover:border-white hover:bg-emerald-600">
+        <h1 class="col-span-2 text-2xl font-bold">Reemplazos de Turno</h1>
+        <p class="col-span-2 row-start-2 text-gray-700">Cambia o reemplaza los turnos de tus empleados</p>
+        <img src="~/assets/cambio_turno.svg" alt="Programaciones" class="col-span-1 row-span-2 mx-auto my-auto h-20 w-20 object-contain" />
+    </a>
+
+    <a href="@Url.Action("Index", "PagoTurno")" class="grid grid-cols-3 grid-rows-2 rounded-md border-2 bg-emerald-600/55 p-6 text-white no-underline shadow transition-all hover:-translate-x-2 hover:scale-105 hover:border-white hover:bg-emerald-600">
+        <h1 class="col-span-2 text-2xl font-bold">Pago por turno</h1>
+        <p class="col-span-2 row-start-2 text-gray-700">Calcula pagos automáticamente.</p>
+        <img src="~/assets/pago_turno.svg" alt="Pago por turno" class="col-span-1 row-span-2 mx-auto my-auto h-20 w-20 object-contain" />
+    </a>
+
+    <a href="@Url.Action("Index", "Nomina")" class="col-span-1 grid grid-cols-3 grid-rows-2 rounded-md border-2 bg-emerald-600/55 p-6 text-white no-underline shadow transition-all hover:-translate-y-4 hover:border-white hover:bg-emerald-600 sm:col-span-2 lg:col-span-4">
+        <h1 class="col-span-2 text-2xl font-bold">Nómina</h1>
+        <p class="col-span-2 row-start-2 text-gray-700">Consulta y gestiona la nómina general.</p>
+        <img src="~/assets/nomina.svg" alt="Nómina" class="col-span-1 row-span-2 mx-auto my-auto h-20 w-20 object-contain" />
+    </a>
+</main>

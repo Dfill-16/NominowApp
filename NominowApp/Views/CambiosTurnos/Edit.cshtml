@@ -1,0 +1,96 @@
+﻿@model NominowApp.Models.CambioTurno
+
+@{
+    ViewBag.Title = "Editar Cambio de Turno";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="animate-fade-in mx-auto w-11/12 max-w-4xl py-10">
+    <h2 class="mb-6 text-2xl font-bold text-gray-800">Editar Cambio de Turno</h2>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.CambioTurno_id)
+
+        <div class="grid grid-cols-1 gap-6 rounded-md bg-emerald-700 px-10 py-8 md:grid-cols-2">
+            <!-- Empleado anterior -->
+            <div>
+                <label class="block font-semibold text-white">Empleado a ser reemplazado</label>
+                @Html.DropDownList("EmpleadoAnterior_id", null, "-- Seleccione --", new
+                {
+                    @class = "w-full rounded border-gray-300",
+                    onchange = "cargarProgramaciones('EmpleadoAnterior_id', 'ProgramacionJornadaOrigen_id')"
+                })
+                @Html.ValidationMessageFor(model => model.EmpleadoAnterior_id, "", new { @class = "text-red-200 text-sm" })
+            </div>
+
+            <!-- Empleado cambio -->
+            <div>
+                <label class="block font-semibold text-white">Empleado que reemplaza</label>
+                @Html.DropDownList("EmpleadoCambio_id", null, "-- Seleccione --", new
+                {
+                    @class = "w-full rounded border-gray-300",
+                    onchange = "cargarProgramaciones('EmpleadoCambio_id', 'ProgramacionJornadaDestino_id')"
+                })
+                @Html.ValidationMessageFor(model => model.EmpleadoCambio_id, "", new { @class = "text-red-200 text-sm" })
+            </div>
+
+            <!-- Programación origen -->
+            <div>
+                <label class="block font-semibold text-white">Programación del empleado reemplazado</label>
+                @Html.DropDownList("ProgramacionJornadaOrigen_id", null, "-- Seleccione --", new
+                {
+                    @class = "w-full rounded border-gray-300"
+                })
+                @Html.ValidationMessageFor(model => model.ProgramacionJornadaOrigen_id, "", new { @class = "text-red-200 text-sm" })
+            </div>
+
+            <!-- Programación destino -->
+            <div>
+                <label class="block font-semibold text-white">Programación del empleado que reemplaza</label>
+                @Html.DropDownList("ProgramacionJornadaDestino_id", null, "-- Seleccione --", new
+                {
+                    @class = "w-full rounded border-gray-300"
+                })
+                @Html.ValidationMessageFor(model => model.ProgramacionJornadaDestino_id, "", new { @class = "text-red-200 text-sm" })
+            </div>
+
+            <!-- Motivo -->
+            <div class="md:col-span-2">
+                <label class="block font-semibold text-white">Motivo del cambio</label>
+                @Html.TextAreaFor(model => model.Motivo, new { @class = "w-full rounded border-gray-300", rows = 4 })
+                @Html.ValidationMessageFor(model => model.Motivo, "", new { @class = "text-red-200 text-sm" })
+            </div>
+        </div>
+
+        <div class="mt-6 text-right">
+            <button type="submit" class="rounded bg-emerald-700 px-6 py-2 text-white hover:bg-emerald-800">Guardar Cambios</button>
+        </div>
+    }
+</section>
+
+@section Scripts {
+    <script>
+        function cargarProgramaciones(empleadoSelectId, programacionSelectId) {
+            const empleadoId = document.getElementById(empleadoSelectId).value;
+            const programacionSelect = document.getElementById(programacionSelectId);
+            programacionSelect.innerHTML = '<option>Cargando...</option>';
+
+            fetch('@Url.Action("GetProgramacionesByEmpleado", "CambiosTurnos")?empleadoId=' + empleadoId)
+                .then(res => res.json())
+                .then(data => {
+                    programacionSelect.innerHTML = '<option value="">-- Seleccione una programación --</option>';
+                    data.forEach(p => {
+                        const option = document.createElement('option');
+                        option.value = p.ProgramacionJornada_id;
+                        option.text = p.Info;
+                        programacionSelect.appendChild(option);
+                    });
+                })
+                .catch(() => {
+                    programacionSelect.innerHTML = '<option value="">Error al cargar</option>';
+                });
+        }
+    </script>
+}

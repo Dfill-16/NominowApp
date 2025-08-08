@@ -1,0 +1,215 @@
+﻿@model IEnumerable<NominowApp.Models.Turno>
+
+@{
+    ViewBag.Title = "Gestión de Turnos";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var turnosSinAlmuerzo = Model.Where(t => !t.TiempoAlmuerzo).ToList();
+    var turnosConAlmuerzo = Model.Where(t => t.TiempoAlmuerzo).ToList();
+}
+
+<style>
+    body {
+        font-family: "Inter", sans-serif;
+    }
+
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+<div class="animate-fade-in mt-8 w-11/12 place-self-center">
+    <h2 class="mb-8 text-center text-3xl font-bold text-emerald-800">
+        Gestión de Turnos
+    </h2>
+
+    <!-- Tabla de turnos sin almuerzo -->
+    <div class="mb-12">
+        <h3 class="mb-4 text-xl font-semibold text-emerald-700">
+            Turnos sin tiempo de almuerzo (@turnosSinAlmuerzo.Count)
+        </h3>
+
+        @if (turnosSinAlmuerzo.Any())
+        {
+            <div class="overflow-x-auto rounded-md shadow-md">
+                <table class="w-full table-auto divide-y divide-gray-200">
+                    <thead class="bg-emerald-700 text-white">
+                        <tr>
+                            <th class="w-32 px-4 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Hora Entrada
+                            </th>
+                            <th class="w-32 px-4 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Hora Salida
+                            </th>
+                            <th class="w-28 px-4 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Horas Turno
+                            </th>
+                            <th class="w-48 px-4 py-3 text-center text-xs font-semibold tracking-wider uppercase">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-300 bg-white">
+                        @foreach (var turno in turnosSinAlmuerzo)
+                        {
+                            <tr class="transition-colors duration-200 hover:bg-emerald-100">
+                                <td class="px-4 py-4 text-sm text-gray-900">@turno.HoraEntrada.ToString(@"hh\:mm")</td>
+                                <td class="px-4 py-4 text-sm text-gray-900">@turno.HoraSalida.ToString(@"hh\:mm")</td>
+                                <td class="px-4 py-4 text-sm text-gray-900">@turno.HorasTurno.ToString("F2") hrs</td>
+                                <td class="px-4 py-4 text-center">
+                                    <div class="flex justify-center gap-2">
+                                        @Html.ActionLink("Ver", "Details", new { id = turno.Turno_id }, new { @class = "bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded text-sm" })
+                                        @Html.ActionLink("Editar", "Edit", new { id = turno.Turno_id }, new { @class = "bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm" })
+                                        <button class="btn-eliminar-turno rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700"
+                                                data-id="@turno.Turno_id"
+                                                data-info="@turno.InfoTurno">
+                                            Eliminar
+                                        </button>
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="py-8 text-center text-gray-500">
+                <p>No hay turnos sin tiempo de almuerzo registrados.</p>
+            </div>
+        }
+    </div>
+
+    <!-- Tabla de turnos con almuerzo -->
+    <div class="mb-12">
+        <h3 class="mb-4 text-xl font-semibold text-emerald-700">
+            Turnos con tiempo de almuerzo (@turnosConAlmuerzo.Count)
+        </h3>
+
+        @if (turnosConAlmuerzo.Any())
+        {
+            <div class="overflow-x-auto rounded-md shadow-md">
+                <table class="w-full table-auto divide-y divide-gray-200">
+                    <thead class="bg-emerald-700 text-white">
+                        <tr>
+                            <th class="w-28 px-3 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Hora Entrada
+                            </th>
+                            <th class="w-28 px-3 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Hora Salida
+                            </th>
+                            <th class="w-32 px-3 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Almuerzo Inicio
+                            </th>
+                            <th class="w-28 px-3 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Almuerzo Fin
+                            </th>
+                            <th class="w-28 px-3 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Hrs Almuerzo
+                            </th>
+                            <th class="w-24 px-3 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Hrs Turno
+                            </th>
+                            <th class="w-24 px-3 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                                Hrs Netas
+                            </th>
+                            <th class="w-44 px-3 py-3 text-center text-xs font-semibold tracking-wider uppercase">
+                                Acciones
+                            </th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-gray-300 bg-white">
+                        @foreach (var turno in turnosConAlmuerzo)
+                        {
+                            <tr class="transition-colors duration-200 hover:bg-emerald-100">
+                                <td class="px-3 py-4 text-sm text-gray-900">@turno.HoraEntrada.ToString(@"hh\:mm")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@turno.HoraSalida.ToString(@"hh\:mm")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@(turno.HoraInicioAlmuerzo?.ToString(@"hh\:mm") ?? "N/A")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@(turno.HoraFinAlmuerzo?.ToString(@"hh\:mm") ?? "N/A")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@(turno.HorasTiempoAlmuerzo.ToString("F2") ?? "0") hrs</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@turno.HorasTurno.ToString("F2") hrs</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@turno.HorasNetas.ToString("F2") hrs</td>
+                                <td class="px-3 py-4 text-center">
+                                    <div class="flex justify-center gap-1">
+                                        @Html.ActionLink("Ver", "Details", new { id = turno.Turno_id }, new { @class = "bg-emerald-500 hover:bg-emerald-600 text-white px-2 py-1 rounded text-xs" })
+                                        @Html.ActionLink("Editar", "Edit", new { id = turno.Turno_id }, new { @class = "bg-blue-500 hover:bg-blue-600 text-white px-2 py-1 rounded text-xs" })
+                                        <button class="btn-eliminar-turno rounded bg-red-600 px-2 py-1 text-xs text-white hover:bg-red-700"
+                                                data-id="@turno.Turno_id"
+                                                data-info="@turno.InfoTurno">
+                                            Eliminar
+                                        </button>
+
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        else
+        {
+            <div class="py-8 text-center text-gray-500">
+                <p>No hay turnos con tiempo de almuerzo registrados.</p>
+            </div>
+        }
+    </div>
+
+    <!-- Botones de acción -->
+    <div class="animate-fade-in mb-6 flex flex-row justify-center gap-x-5">
+        @Html.ActionLink("Crear nuevo turno", "Create", null, new { @class = "bg-emerald-700 hover:bg-emerald-800 text-white px-6 py-3 rounded-md transition-colors" })
+        @Html.ActionLink("Regresar al Menú", "Menu", "Home", null, new { @class = "bg-gray-600 hover:bg-gray-700 text-white px-6 py-3 rounded-md transition-colors" })
+    </div>
+</div>
+
+<!-- Modal de confirmación de eliminación -->
+<div id="modalEliminar" class="bg-opacity-50 fixed inset-0 z-50 flex hidden items-center justify-center bg-black">
+    <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+        <h2 class="mb-4 text-xl font-bold text-gray-800">¿Deseas eliminar este turno?</h2>
+        <p id="turnoInfo" class="mb-6 text-gray-600"></p>
+        <div class="flex justify-end space-x-3">
+            <button onclick="cerrarModal()" class="rounded bg-gray-300 px-4 py-2 text-gray-800 transition-colors hover:bg-gray-400">
+                Cancelar
+            </button>
+            <form id="formEliminar" method="post" action="@Url.Action("DeleteConfirmed", "Turnos")" class="inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="turnoId" />
+                <button type="submit" class="rounded bg-red-600 px-4 py-2 text-white transition-colors hover:bg-red-700">
+                    Confirmar eliminación
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    // Escucha todos los botones con clase específica
+    document.addEventListener("DOMContentLoaded", function () {
+        document.querySelectorAll(".btn-eliminar-turno").forEach(button => {
+            button.addEventListener("click", function () {
+                const id = this.dataset.id;
+                const info = this.dataset.info;
+
+                document.getElementById("turnoId").value = id;
+                document.getElementById("turnoInfo").textContent = info;
+                document.getElementById("modalEliminar").classList.remove("hidden");
+            });
+        });
+    });
+
+    function cerrarModal() {
+        document.getElementById("modalEliminar").classList.add("hidden");
+    }
+</script>

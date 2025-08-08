@@ -1,0 +1,115 @@
+﻿@model IEnumerable<NominowApp.Models.Empresa>
+@using System.Linq
+
+@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+<section class="animate-fade-in m-4 flex w-12/12 flex-col bg-emerald-700/60 p-3">
+    <h2 class="text-center text-2xl font-bold">Bienvenido a la gestión de tu empresa</h2>
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <p class="text-center font-semibold text-red-600">@TempData["ErrorMessage"]</p>
+    }
+</section>
+
+@if (Model != null && Model.Any())
+{
+    var empresa = Model.First();
+    <div class="animate-fade-in grid h-fit w-7/12 grid-cols-6 grid-rows-4 gap-4 place-self-center rounded-md bg-emerald-700/55 p-4 shadow">
+        <div class="px-auto py-auto col-span-4 row-span-4 flex h-full w-full flex-col items-center">
+            <h1 class="text-2xl font-bold">
+                @Html.DisplayFor(model => empresa.Razon_social)
+            </h1>
+            <p class="mt-3 text-gray-700">
+                @if (empresa.Sena == true)
+                {
+                    <span>Aporta al Sena: Sí</span>
+                }
+                else if (empresa.Sena == false)
+                {
+                    <span>Aporta al Sena: No</span>
+                }
+                else
+                {
+                    <span>Aporta al Sena: No especificado</span>
+                }
+            </p>
+        </div>
+        <div class="px-auto py-auto col-span-2 row-span-4 flex h-full w-full items-center">
+            <img src="@Url.Content("~/assets/empresa.svg")"
+                 alt="Empresa"
+                 class="mx-auto my-auto h-20 w-20" />
+        </div>
+    </div>
+
+    <div class="animate-fade-in flex flex-row justify-between gap-x-5 place-self-center">
+        @Html.ActionLink("Registra tus empleados", "Index", "Empleados", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 place-self-center mx-auto w-fit" })
+
+        @Html.ActionLink("Registra tus Turnos", "Index", "Turnos", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 w-fit place-self-center mx-auto" })
+
+        @Html.ActionLink("Editar detalles de tu empresa", "Edit", "Empresas", new { id = empresa.Empresa_id }, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 w-fit place-self-center mx-auto" })
+
+        <button onclick="abrirModalEliminar(@empresa.Empresa_id, '@empresa.Razon_social')"
+                class="btn mx-auto mt-4 h-fit w-fit place-self-center rounded-md bg-red-600 p-4 text-white hover:bg-red-700">
+            Eliminar empresa
+        </button>
+    </div>
+
+    <div id="modalEliminar" class="bg-opacity-50 fixed inset-0 z-50 flex hidden items-center justify-center bg-black">
+        <div class="w-full max-w-md rounded-lg bg-white p-5 shadow-lg">
+            <h2 class="mb-2 text-xl font-bold">¿Deseas eliminar esta empresa?</h2>
+            <p id="nombreEmpresa" class="mb-4 text-gray-700"></p>
+            <div class="flex justify-end space-x-2">
+                <button onclick="cerrarModal()" class="rounded bg-gray-300 px-4 py-2">Cancelar</button>
+                <form id="formEliminar" method="post" action="@Url.Action("DeleteConfirmed", "Empresas", new {id= empresa.Empresa_id})">
+                    @Html.AntiForgeryToken()
+                    <input type="hidden" name="Empresa_id" id="Empresa_id" />
+                    <button type="submit" class="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700">
+                        Confirmar eliminación
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+}
+else
+{
+    <div class="animate-fade-in mt-8 text-center">
+        <h2 class="mb-4 text-xl font-bold text-gray-700">No hay empresas registradas</h2>
+        @Html.ActionLink("Registrar Nueva Empresa", "Create", "Empresas", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md w-fit" })
+    </div>
+}
+
+
+<script>
+    function abrirModalEliminar(id, razonSocial) {
+        document.getElementById("Empresa_id").value = id;
+        document.getElementById("nombreEmpresa").textContent = "Empresa: " + razonSocial;
+        document.getElementById("modalEliminar").classList.remove("hidden");
+    }
+
+    function cerrarModal() {
+        document.getElementById("modalEliminar").classList.add("hidden");
+    }
+</script>

@@ -1,0 +1,126 @@
+﻿@model IEnumerable<NominowApp.Models.CambioTurno>
+@using System.Globalization
+@{
+    ViewBag.Title = "Cambios de Turno";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+    var culture = new CultureInfo("es-CO");
+}
+
+<style>
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+<section class="animate-fade-in mx-auto w-11/12 px-6 py-8">
+    <div class="mb-6 flex items-center justify-between">
+        <h2 class="text-2xl font-bold text-gray-800">Cambios de Turno</h2>
+        <a href="@Url.Action("Create", "CambiosTurnos")" class="rounded bg-emerald-700 px-4 py-2 text-white transition-colors hover:bg-emerald-800">
+            + Nuevo Cambio
+        </a>
+    </div>
+
+    <div class="overflow-x-auto rounded bg-white shadow">
+        <table class="min-w-full divide-y divide-gray-300 text-sm">
+            <thead class="bg-emerald-700 text-white">
+                <tr>
+                    <th class="px-4 py-3 text-left font-semibold">Empleado Reemplazado</th>
+                    <th class="px-4 py-3 text-left font-semibold">Empleado Reemplazante</th>
+                    <th class="px-4 py-3 text-left font-semibold">Programación Origen</th>
+                    <th class="px-4 py-3 text-left font-semibold">Programacion Destino</th>
+                    <th class="px-4 py-3 text-left font-semibold">Fecha</th>
+                    <th class="px-4 py-3 text-center font-semibold">Acciones</th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-200 bg-gray-100">
+                @if (Model != null && Model.Any())
+                {
+                    foreach (var item in Model)
+                    {
+                        <tr class="transition hover:bg-gray-200">
+                            <td class="px-4 py-3">@item.EmpleadoCambio.FullName</td>
+                            <td class="px-4 py-3">@item.EmpleadoAnterior.FullName</td>
+                            <td class="px-4 py-3">
+                                @Html.Raw(item.ProgramacionJornadaOrigen.InfoProgramacion.Replace(Environment.NewLine, "<br />"))
+                            </td>
+                            <td class="px-4 py-3">
+                                @Html.Raw(item.ProgramacionJornadaDestino.InfoProgramacion.Replace(Environment.NewLine, "<br />"))
+                            </td>
+
+                            <td class="px-4 py-3">@item.FechaCambio.ToString("yyyy-MM-dd")</td>
+                            <td class="space-x-2 px-4 py-3 text-center">
+                                <a href="@Url.Action("Details", "CambiosTurnos", new { id = item.CambioTurno_id })"
+                                   class="rounded bg-gray-600 px-3 py-1 text-white hover:bg-gray-700">Detalle</a>
+                                <a href="@Url.Action("Edit", "CambiosTurnos", new { id = item.CambioTurno_id })"
+                                   class="rounded bg-emerald-600 px-3 py-1 text-white hover:bg-emerald-700">Editar</a>
+                                <button data-id="@item.CambioTurno_id"
+                                        data-info="Cambio del @item.FechaCambio.ToString("yyyy-MM-dd") - @item.EmpleadoCambio?.FullName"
+                                        onclick="abrirModalEliminar(this)"
+                                        class="rounded bg-red-600 px-3 py-1 text-white hover:bg-red-700">
+                                    Eliminar
+                                </button>
+                            </td>
+                        </tr>
+                    }
+                }
+                else
+                {
+                    <tr>
+                        <td colspan="7">
+                            <div class="py-8 text-center text-gray-500">
+                                <p>No hay cambios de turno registrados.</p>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</section>
+
+<!-- Modal de confirmación de eliminación -->
+<div id="modalEliminar" class="bg-opacity-50 fixed inset-0 z-50 flex hidden items-center justify-center bg-black">
+    <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+        <h2 class="mb-4 text-xl font-bold text-gray-800">¿Deseas eliminar este cambio de turno?</h2>
+        <p id="cambioInfo" class="mb-6 text-gray-600"></p>
+        <div class="flex justify-end space-x-3">
+            <button onclick="cerrarModal()" class="rounded bg-gray-300 px-4 py-2 text-gray-800 transition-colors hover:bg-gray-400">
+                Cancelar
+            </button>
+            <form id="formEliminar" method="post" action="@Url.Action("DeleteConfirmed", "CambiosTurnos")" class="inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="cambioId" />
+                <button type="submit" class="rounded bg-red-600 px-4 py-2 text-white transition-colors hover:bg-red-700">
+                    Confirmar eliminación
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModalEliminar(button) {
+        const id = button.dataset.id;
+        const info = button.dataset.info;
+
+        document.getElementById("cambioId").value = id;
+        document.getElementById("cambioInfo").textContent = info;
+        document.getElementById("modalEliminar").classList.remove("hidden");
+    }
+
+    function cerrarModal() {
+        document.getElementById("modalEliminar").classList.add("hidden");
+    }
+</script>

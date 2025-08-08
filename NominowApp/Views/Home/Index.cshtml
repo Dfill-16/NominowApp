@@ -1,0 +1,43 @@
+﻿@{
+    ViewBag.Title = "Home";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<!-- MAIN -->
+<main class="animate-fade-in-up grid flex-grow grid-cols-1 gap-4 px-6 py-8 lg:grid-cols-3 lg:px-24">
+    <!-- Sección izquierda -->
+    <section class="grid grid-cols-1 grid-rows-3 gap-4 bg-emerald-700/35 px-4 py-5 md:grid-cols-3 lg:col-span-2">
+        <div class="md:col-start-2">
+            <h1 class="mb-2 text-center text-3xl font-bold">Bienvenido</h1>
+        </div>
+        <article class="row-span-2 row-start-2 text-center md:col-span-3">
+            <p>
+                En este programa encontrarás herramientas con las cuales tu empresa
+                podrá tener acceso de manera automatizada a datos acerca de tus
+                empleados, turnos, jornadas y el pago de las mismas. <br />
+                Podrás calcular la nómina de tu empresa de manera eficiente.
+                <br />
+                Estos datos te permitirán hacer análisis en temas de asistencia y
+                de nómina, siempre con la información al día.
+            </p>
+        </article>
+    </section>
+
+    <!-- Sección derecha -->
+    <section class="grid grid-rows-3 gap-y-8 bg-emerald-700/35 p-6 text-center">
+        <p class="transition-transform duration-500 ease-in-out hover:translate-y-1 hover:scale-105">
+            Ajusta turnos, programa tus jornadas y controla los datos de las mismas.
+        </p>
+        <p class="transition-transform duration-500 ease-in-out hover:translate-y-1 hover:scale-105">
+            Te permite hacer cambios de programación entre empleados, cambiar turnos y registrar imprevistos.
+        </p>
+        <p class="transition-transform duration-500 ease-in-out hover:translate-y-1 hover:scale-105">
+            Calcula el pago de cada jornada y de cada empleado en base a los datos que ingresas.
+        </p>
+    </section>
+</main>
+
+<!-- BOTÓN -->
+<div class="animate-fade-in-up flex justify-center py-6">
+    @Html.ActionLink("Ingrese a la aplicación", "Menu", "Home", new { }, new { @class = "bg-emerald-700 text-white px-6 py-3 rounded-md shadow-lg hover:translate-x-1 hover:scale-110 transition-all duration-300 no-underline" })
+</div>

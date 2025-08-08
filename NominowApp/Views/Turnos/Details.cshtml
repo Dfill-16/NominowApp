@@ -1,0 +1,66 @@
+﻿@model NominowApp.Models.Turno
+@{
+    ViewBag.Title = "Detalles del Turno";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="animate-fade-in-up flex justify-center px-4 py-10">
+    <section class="w-full max-w-2xl rounded-lg bg-white p-8 shadow-lg">
+        <h2 class="mb-6 text-center text-3xl font-bold text-emerald-700">Detalles del Turno</h2>
+
+        <dl class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <div>
+                <dt class="text-sm font-medium text-gray-600">Horas trabajadas</dt>
+                <dd class="text-lg font-semibold text-gray-800">@Model.HorasTurno</dd>
+            </div>
+
+            <div>
+                <dt class="text-sm font-medium text-gray-600">Horas netas</dt>
+                <dd class="text-lg font-semibold text-gray-800">@Model.HorasNetas</dd>
+            </div>
+
+            <div>
+                <dt class="text-sm font-medium text-gray-600">Hora de entrada</dt>
+                <dd class="text-lg font-semibold text-gray-800">@Model.HoraEntrada.ToString(@"hh\:mm")</dd>
+            </div>
+
+            <div>
+                <dt class="text-sm font-medium text-gray-600">Hora de salida</dt>
+                <dd class="text-lg font-semibold text-gray-800">@Model.HoraSalida.ToString(@"hh\:mm")</dd>
+            </div>
+
+            <div>
+                <dt class="text-sm font-medium text-gray-600">¿Incluye tiempo de almuerzo?</dt>
+                <dd class="text-lg font-semibold text-gray-800">
+                    @(Model.TiempoAlmuerzo ? "Sí" : "No")
+                </dd>
+            </div>
+
+            @if (Model.TiempoAlmuerzo)
+            {
+                <div>
+                    <dt class="text-sm font-medium text-gray-600">Horas tiempo almuerzo</dt>
+                    <dd class="text-lg font-semibold text-gray-800">@Model.HorasTiempoAlmuerzo</dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-medium text-gray-600">Inicio hora de almuerzo</dt>
+                    <dd class="text-lg font-semibold text-gray-800">
+                        @(Model.HoraInicioAlmuerzo?.ToString(@"hh\:mm") ?? "-")
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-medium text-gray-600">Fin hora de almuerzo</dt>
+                    <dd class="text-lg font-semibold text-gray-800">
+                        @(Model.HoraFinAlmuerzo?.ToString(@"hh\:mm") ?? "-")
+                    </dd>
+                </div>
+            }
+        </dl>
+
+        <div class="mt-8 flex justify-center">
+            @Html.ActionLink("Volver al listado", "Index", null, new { @class = "bg-emerald-700 text-white px-6 py-2 rounded-md shadow hover:scale-105 transition-all duration-300 no-underline" })
+        </div>
+    </section>
+</main>

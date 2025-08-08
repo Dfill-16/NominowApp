@@ -1,0 +1,179 @@
+﻿@model NominowApp.Models.Turno
+
+@{
+    ViewBag.Title = "Crear turno";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        font-family: "Inter", sans-serif;
+    }
+
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+<div class="animate-fade-in mt-8 w-10/12 items-center place-self-center">
+    <h2 class="text-center text-2xl font-bold text-emerald-800">
+        Crear turno
+    </h2>
+    <div class="m-12 mx-auto flex place-self-center overflow-x-auto rounded-md border-0 bg-emerald-700/25 shadow-2xl">
+        @using (Html.BeginForm("Create", "Turnos", FormMethod.Post, new { @class = "min-w-full divide-y divide-gray-200 p-6" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.ValidationSummary(true, "", new { @class = "text-red-600" })
+
+            <!-- Hora de entrada -->
+            <div class="px-4 py-6 sm:px-0">
+                <div class="flex flex-row gap-4">
+                    @Html.LabelFor(m => m.HoraEntrada, "Hora de entrada", new { @class = "text-sm font-medium text-gray-700" })
+
+                    @Html.DropDownList("HoraEntradaHoras", new SelectList(Enumerable.Range(1, 12).Select(i => new { Value = i.ToString("D2"), Text = i.ToString("D2") }), "Value", "Text"), "Hora", new { @class = "border rounded px-2 py-1" })
+
+                    @Html.DropDownList("HoraEntradaMinutos", new SelectList(new[] {
+                        new { Value = "00", Text = "00" },
+                        new { Value = "15", Text = "15" },
+                        new { Value = "30", Text = "30" },
+                        new { Value = "45", Text = "45" }
+                    }, "Value", "Text"), "Minutos", new { @class = "border rounded px-2 py-1" })
+
+                    <select id="HoraEntradaPeriodo" class="rounded border px-2 py-1">
+                        <option value="AM">AM</option>
+                        <option value="PM">PM</option>
+                    </select>
+                </div>
+                @Html.ValidationMessageFor(m => m.HoraEntrada, "", new { @class = "text-red-600 text-sm" })
+            </div>
+
+            <!-- Hora de salida -->
+            <div class="px-4 py-6 sm:px-0">
+                <div class="flex flex-row gap-4">
+                    @Html.LabelFor(m => m.HoraSalida, "Hora de salida", new { @class = "text-sm font-medium text-gray-700" })
+
+                    @Html.DropDownList("HoraSalidaHoras", new SelectList(Enumerable.Range(1, 12).Select(i => new { Value = i.ToString("D2"), Text = i.ToString("D2") }), "Value", "Text"), "Hora", new { @class = "border rounded px-2 py-1" })
+
+                    @Html.DropDownList("HoraSalidaMinutos", new SelectList(new[] {
+                        new { Value = "00", Text = "00" },
+                        new { Value = "15", Text = "15" },
+                        new { Value = "30", Text = "30" },
+                        new { Value = "45", Text = "45" }
+                    }, "Value", "Text"), "Minutos", new { @class = "border rounded px-2 py-1" })
+
+                    <select id="HoraSalidaPeriodo" class="rounded border px-2 py-1">
+                        <option value="AM">AM</option>
+                        <option value="PM">PM</option>
+                    </select>
+                </div>
+                @Html.ValidationMessageFor(m => m.HoraSalida, "", new { @class = "text-red-600 text-sm" })
+            </div>
+
+            <!-- Checkbox para hora de almuerzo -->
+            <div class="px-4 py-6 sm:px-0">
+                <div class="flex flex-row gap-4">
+                    <label class="flex cursor-pointer items-center">
+                        <input type="checkbox" name="TiempoAlmuerzo" id="tiempoAlmuerzo" class="peer sr-only" value="true" />
+                        <div class="flex h-5 w-5 items-center justify-center rounded border-2 border-emerald-600 transition-colors duration-300 peer-checked:bg-emerald-600">
+                            <svg class="h-3 w-3 text-white opacity-0 transition-opacity duration-300 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                                <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                            </svg>
+                        </div>
+                        <span class="ml-2 text-sm text-gray-800">¿Tiene hora de almuerzo?</span>
+                    </label>
+                </div>
+                @Html.ValidationMessage("TiempoAlmuerzo", "", new { @class = "text-red-600 text-sm" })
+            </div>
+
+            <!-- Hora de almuerzo inicio -->
+            <div class="px-4 py-6 sm:px-0" id="almuerzoInicio">
+                <div class="flex flex-row gap-4">
+                    @Html.LabelFor(m => m.HoraInicioAlmuerzo, "Hora de almuerzo (inicio)", new { @class = "text-sm font-medium text-gray-700" })
+                    <select name="HoraInicioAlmuerzoHoras" id="HoraInicioAlmuerzoHoras" class="rounded border px-2 py-1">
+                        @for (int i = 0; i < 24; i++)
+                        {
+                            <option value="@i.ToString("D2")">@i.ToString("D2")</option>
+                        }
+                    </select>
+                    <select name="HoraInicioAlmuerzoMinutos" id="HoraInicioAlmuerzoMinutos" class="rounded border px-2 py-1">
+                        <option value="00">00</option>
+                        <option value="15">15</option>
+                        <option value="30">30</option>
+                        <option value="45">45</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Hora de almuerzo fin -->
+            <div class="px-4 py-6 sm:px-0" id="almuerzoFin">
+                <div class="flex flex-row gap-4">
+                    @Html.LabelFor(m => m.HoraFinAlmuerzo, "Hora de almuerzo (fin)", new { @class = "text-sm font-medium text-gray-700" })
+                    <select name="HoraFinAlmuerzoHoras" id="HoraFinAlmuerzoHoras" class="rounded border px-2 py-1">
+                        @for (int i = 0; i < 24; i++)
+                        {
+                            <option value="@i.ToString("D2")">@i.ToString("D2")</option>
+                        }
+                    </select>
+                    <select name="HoraFinAlmuerzoMinutos" id="HoraFinAlmuerzoMinutos" class="rounded border px-2 py-1">
+                        <option value="00">00</option>
+                        <option value="15">15</option>
+                        <option value="30">30</option>
+                        <option value="45">45</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="px-4 py-6 sm:px-0">
+                <div class="flex flex-row justify-center gap-4">
+                    <button type="submit" class="cursor-pointer rounded-md bg-emerald-700 px-6 py-3 text-white transition-colors hover:bg-emerald-800">
+                        Crear Turno
+                    </button>
+                    @Html.ActionLink("Cancelar", "Index", "Turnos", null, new { @class = "bg-gray-500 text-white px-6 py-3 rounded-md hover:bg-gray-600 transition-colors" })
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+
+
+
+    function toggleAlmuerzoControls(enabled) {
+        const selects = [
+            'HoraInicioAlmuerzoHoras',
+            'HoraInicioAlmuerzoMinutos',
+            'HoraFinAlmuerzoHoras',
+            'HoraFinAlmuerzoMinutos'
+        ];
+
+        selects.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.disabled = !enabled;
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkbox = document.getElementById('tiempoAlmuerzo');
+        toggleAlmuerzoControls(checkbox.checked);
+
+        checkbox.addEventListener('change', function () {
+            toggleAlmuerzoControls(this.checked);
+        });
+    });
+</script>

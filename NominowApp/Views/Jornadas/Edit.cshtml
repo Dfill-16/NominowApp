@@ -1,0 +1,35 @@
+﻿@model NominowApp.Models.Jornada
+
+@{
+    ViewBag.Title = "Editar Jornada";
+}
+
+<div class="mx-auto mt-10 max-w-xl">
+    <h2 class="mb-4 text-2xl font-semibold">Editar Jornada</h2>
+
+    @using (Html.BeginForm())
+    {
+        @Html.AntiForgeryToken()
+        @Html.HiddenFor(model => model.Jornada_id)
+
+        <div class="mb-4">
+            <label class="block text-gray-700">Hora Ingreso</label>
+            @Html.TextBoxFor(model => model.Hora_ingreso, new { @class = "form-input w-full", type = "time" })
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-gray-700">Hora Retiro</label>
+            @Html.TextBoxFor(model => model.Hora_retiro, new { @class = "form-input w-full", type = "time" })
+        </div>
+
+        <div class="mb-4">
+            <label class="block text-gray-700">Estado / Status</label>
+            @Html.TextBoxFor(model => model.Status, new { @class = "form-input w-full", placeholder = "Ej: Completada, En curso, Inasistencia..." })
+        </div>
+
+        <div class="flex justify-between">
+            <a href="@Url.Action("Index")" class="text-gray-600 hover:underline">← Volver</a>
+            <button type="submit" class="rounded bg-blue-600 px-4 py-2 text-white hover:bg-blue-700">Guardar</button>
+        </div>
+    }
+</div>

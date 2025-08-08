@@ -1,0 +1,148 @@
+﻿@model NominowApp.Models.Turno
+
+@{
+    ViewBag.Title = "Editar turno";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<div class="animate-fade-in mt-8 w-10/12 place-self-center">
+    <h2 class="mb-4 text-center text-2xl font-bold text-emerald-800">
+        Editar turno
+    </h2>
+    <div class="m-12 mx-auto flex place-self-center overflow-x-auto rounded-md border-0 bg-emerald-700/25 shadow-2xl">
+        @using (Html.BeginForm("Edit", "Turnos", FormMethod.Post, new { @class = "min-w-full divide-y divide-gray-200 p-6" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.Turno_id)
+
+            @Html.ValidationSummary(true, "", new { @class = "text-red-600" })
+
+            <!-- Hora de entrada -->
+            <div class="px-4 py-6 sm:px-0">
+                <div class="flex flex-row gap-4">
+                    @Html.Label("Hora de entrada", new { @class = "text-sm font-medium text-gray-700" })
+                    <select name="HoraEntradaHoras" class="rounded border px-2 py-1">
+                        @for (int i = 0; i < 24; i++)
+                        {
+                            <option value="@i.ToString("D2")" @(Model.HoraEntrada.Hours == i ? "selected" : null)>@i.ToString("D2")</option>
+                        }
+                    </select>
+                    <select name="HoraEntradaMinutos" class="rounded border px-2 py-1">
+                        @{ var mins = new[] { "00", "15", "30", "45" }; }
+                        @foreach (var min in mins)
+                        {
+                            <option value="@min" @(Model.HoraEntrada.Minutes.ToString("D2") == min ? "selected" : null)>@min</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <!-- Hora de salida -->
+            <div class="px-4 py-6 sm:px-0">
+                <div class="flex flex-row gap-4">
+                    @Html.Label("Hora de salida", new { @class = "text-sm font-medium text-gray-700" })
+                    <select name="HoraSalidaHoras" class="rounded border px-2 py-1">
+                        @for (int i = 0; i < 24; i++)
+                        {
+                            <option value="@i.ToString("D2")" @(Model.HoraSalida.Hours == i ? "selected" : null)>@i.ToString("D2")</option>
+                        }
+                    </select>
+                    <select name="HoraSalidaMinutos" class="rounded border px-2 py-1">
+                        @foreach (var min in mins)
+                        {
+                            <option value="@min" @(Model.HoraSalida.Minutes.ToString("D2") == min ? "selected" : null)>@min</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <!-- Checkbox para hora de almuerzo -->
+            <div class="px-4 py-6 sm:px-0">
+                <label class="flex cursor-pointer items-center">
+                    <input type="checkbox" name="TiempoAlmuerzo" id="tiempoAlmuerzo" class="peer sr-only" value="true" @(Model.TiempoAlmuerzo ? "checked" : null) />
+                    <div class="flex h-5 w-5 items-center justify-center rounded border-2 border-emerald-600 transition-colors duration-300 peer-checked:bg-emerald-600">
+                        <svg class="h-3 w-3 text-white opacity-0 transition-opacity duration-300 peer-checked:opacity-100" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+                            <path d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                    </div>
+                    <span class="ml-2 text-sm text-gray-800">¿Tiene hora de almuerzo?</span>
+                </label>
+            </div>
+
+            <!-- Hora de almuerzo inicio -->
+            <div class="px-4 py-6 sm:px-0" id="almuerzoInicio">
+                <div class="flex flex-row gap-4">
+                    @Html.Label("Hora de almuerzo (inicio)", new { @class = "text-sm font-medium text-gray-700" })
+                    <select name="HoraAlmuerzoInicioHoras" class="rounded border px-2 py-1">
+                        @for (int i = 0; i < 24; i++)
+                        {
+                            <option value="@i.ToString("D2")" @(Model.HoraInicioAlmuerzo?.Hours == i ? "selected" : null)>@i.ToString("D2")</option>
+                        }
+                    </select>
+                    <select name="HoraAlmuerzoInicioMinutos" class="rounded border px-2 py-1">
+                        @foreach (var min in mins)
+                        {
+                            <option value="@min" @(Model.HoraInicioAlmuerzo?.Minutes.ToString("D2") == min ? "selected" : null)>@min</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <!-- Hora de almuerzo fin -->
+            <div class="px-4 py-6 sm:px-0" id="almuerzoFin">
+                <div class="flex flex-row gap-4">
+                    @Html.Label("Hora de almuerzo (fin)", new { @class = "text-sm font-medium text-gray-700" })
+                    <select name="HoraFinAlmuerzoHoras" class="rounded border px-2 py-1">
+                        @for (int i = 0; i < 24; i++)
+                        {
+                            <option value="@i.ToString("D2")" @(Model.HoraFinAlmuerzo?.Hours == i ? "selected" : null)>@i.ToString("D2")</option>
+                        }
+                    </select>
+                    <select name="HoraFinAlmuerzoMinutos" class="rounded border px-2 py-1">
+                        @foreach (var min in mins)
+                        {
+                            <option value="@min" @(Model.HoraFinAlmuerzo?.Minutes.ToString("D2") == min ? "selected" : null)>@min</option>
+                        }
+                    </select>
+                </div>
+            </div>
+
+            <!-- Botones -->
+            <div class="px-4 py-6 sm:px-0">
+                <div class="flex flex-row justify-center gap-4">
+                    <button type="submit" class="rounded-md bg-emerald-700 px-6 py-3 text-white transition-colors hover:bg-emerald-800">
+                        Guardar Cambios
+                    </button>
+                    @Html.ActionLink("Cancelar", "Index", "Turnos", null, new { @class = "bg-gray-500 text-white px-6 py-3 rounded-md hover:bg-gray-600 transition-colors" })
+                </div>
+            </div>
+        }
+    </div>
+</div>
+
+<script>
+    function toggleAlmuerzoControls(enabled) {
+        const selects = [
+            'HoraAlmuerzoInicioHoras',
+            'HoraAlmuerzoInicioMinutos',
+            'HoraFinAlmuerzoHoras',
+            'HoraFinAlmuerzoMinutos'
+        ];
+
+        selects.forEach(id => {
+            const el = document.getElementById(id);
+            if (el) {
+                el.disabled = !enabled;
+            }
+        });
+    }
+
+    document.addEventListener('DOMContentLoaded', function () {
+        const checkbox = document.getElementById('tiempoAlmuerzo');
+        toggleAlmuerzoControls(checkbox.checked);
+
+        checkbox.addEventListener('change', function () {
+            toggleAlmuerzoControls(this.checked);
+        });
+    });
+</script>

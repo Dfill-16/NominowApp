@@ -1,0 +1,200 @@
+﻿@model NominowApp.Models.Jornada
+@{
+    ViewBag.Title = "Detalles de la Jornada";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<main class="animate-fade-in-up mx-auto w-11/12 max-w-6xl py-8">
+    <!-- Encabezado -->
+    <header class="mb-6 text-center">
+        <h1 class="text-2xl font-bold text-emerald-800 md:text-3xl">
+            Información completa de la jornada del día @Model.fechaJornada.ToString("dd/MM/yyyy")
+        </h1>
+    </header>
+
+    <!-- Fila superior: Info general + Estado -->
+    <section class="grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Información general -->
+        <article class="rounded-lg bg-white p-5 shadow-lg md:p-6 lg:col-span-7">
+            <h2 class="mb-4 flex items-center text-xl font-bold text-emerald-800">
+                <span class="mr-3 inline-block h-6 w-1 rounded bg-emerald-600"></span>
+                Información general
+            </h2>
+
+            <dl class="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-2">
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Empleado</dt>
+                    <dd class="text-base font-semibold text-gray-900">
+                        @(Model.Empleado != null ? (Model.Empleado.Nombre + " " + Model.Empleado.Apellido) : "-")
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Código de Jornada</dt>
+                    <dd class="text-base font-semibold text-gray-900">@Model.Codigo_jornada</dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Fecha</dt>
+                    <dd class="text-base font-semibold text-gray-900">@Model.fechaJornada.ToString("dd/MM/yyyy")</dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Horas Totales</dt>
+                    <dd class="text-base font-semibold text-gray-900">@Model.Horas_totales</dd>
+                </div>
+            </dl>
+        </article>
+
+        <!-- Estado y marcadores -->
+        <article class="rounded-lg bg-white p-5 shadow-lg md:p-6 lg:col-span-5">
+            <h2 class="mb-4 flex items-center text-xl font-bold text-emerald-800">
+                <span class="mr-3 inline-block h-6 w-1 rounded bg-emerald-600"></span>
+                Estado y marcadores
+            </h2>
+
+            <div class="space-y-4">
+                <!-- Status -->
+                <div>
+                    <p class="text-sm font-semibold text-gray-600">Estado</p>
+                    @{
+                        var status = Model.Status ?? "No definido";
+                        var statusClass =
+                            status == "Asistió" ? "bg-emerald-100 text-emerald-800" :
+                            status == "Justificada" ? "bg-blue-100 text-blue-800" :
+                            status == "Injustificada" ? "bg-red-100 text-red-800" :
+                            status == "Permiso" ? "bg-yellow-100 text-yellow-800" :
+                            "bg-gray-100 text-gray-800";
+                    }
+                    <span class="inline-block rounded-full px-3 py-1 text-sm font-semibold @statusClass">
+                        @status
+                    </span>
+                </div>
+
+                <!-- Dominical / Festivo -->
+                <div class="flex flex-wrap gap-2">
+                    <span class="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-800">
+                        Dominical: <span class="ml-1 @(Model.Dominical ? "text-emerald-700" : "text-gray-600")">@(Model.Dominical ? "Sí" : "No")</span>
+                    </span>
+                    <span class="rounded-full bg-gray-100 px-3 py-1 text-sm font-semibold text-gray-800">
+                        Festivo: <span class="ml-1 @(Model.Festivo ? "text-emerald-700" : "text-gray-600")">@(Model.Festivo ? "Sí" : "No")</span>
+                    </span>
+                </div>
+
+                <!-- Horas extra -->
+                <div class="rounded-md border border-emerald-200 bg-emerald-50 p-3">
+                    <p class="text-sm font-semibold text-emerald-900">Horas extra</p>
+                    <p class="text-sm text-emerald-900/80">
+                        @(Model.Horas_extra ? "Sí" : "No")
+                        @if (Model.Horas_extra && Model.Cantidad_horas_extra.HasValue)
+                        {
+                            <span class="ml-2 font-semibold">(@Model.Cantidad_horas_extra.Value)</span>
+                        }
+                    </p>
+                </div>
+            </div>
+        </article>
+
+        <!-- Tiempos (segunda fila completa) -->
+        <article class="rounded-lg bg-white p-5 shadow-lg md:p-6 lg:col-span-12">
+            <h2 class="mb-4 flex items-center text-xl font-bold text-emerald-800">
+                <span class="mr-3 inline-block h-6 w-1 rounded bg-emerald-600"></span>
+                Tiempos de la jornada
+            </h2>
+
+            <dl class="grid grid-cols-1 gap-x-10 gap-y-4 md:grid-cols-3">
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Hora de Ingreso</dt>
+                    <dd class="text-base font-semibold text-gray-900">
+                        @(Model.Hora_ingreso?.ToString(@"hh\:mm") ?? "-")
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Hora de Retiro</dt>
+                    <dd class="text-base font-semibold text-gray-900">
+                        @(Model.Hora_retiro?.ToString(@"hh\:mm") ?? "-")
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Duración (horas totales)</dt>
+                    <dd class="text-base font-semibold text-gray-900">@Model.Horas_totales</dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Inicio de Almuerzo</dt>
+                    <dd class="text-base font-semibold text-gray-900">
+                        @(Model.InicioAlmuerzo?.ToString(@"hh\:mm") ?? "-")
+                    </dd>
+                </div>
+
+                <div>
+                    <dt class="text-sm font-semibold text-gray-600">Fin de Almuerzo</dt>
+                    <dd class="text-base font-semibold text-gray-900">
+                        @(Model.FinAlmuerzo?.ToString(@"hh\:mm") ?? "-")
+                    </dd>
+                </div>
+            </dl>
+        </article>
+    </section>
+
+    <!-- Acciones (siempre visibles y centradas) -->
+    <div class="mt-8 flex flex-wrap justify-center gap-4">
+        @Html.ActionLink(
+            "Editar",
+            "Edit",
+            new { id = Model.Jornada_id },
+            new { @class = "rounded-md bg-emerald-600 px-6 py-3 font-semibold text-white shadow hover:bg-emerald-700 no-underline" }
+        )
+
+        <button data-id="@Model.Jornada_id"
+                data-info="Jornada @Model.Codigo_jornada - @Model.fechaJornada.ToString("dd/MM/yyyy")"
+                onclick="abrirModalEliminar(this)"
+                class="rounded-md bg-red-600 px-6 py-3 font-semibold text-white shadow hover:bg-red-700">
+            Eliminar
+        </button>
+
+        @Html.ActionLink(
+            "Volver al listado",
+            "Index",
+            "Jornadas",
+            null,
+            new { @class = "rounded-md bg-gray-700 px-6 py-3 font-semibold text-white shadow hover:bg-gray-800 no-underline" }
+        )
+    </div>
+</main>
+
+
+<!-- Modal de confirmación -->
+<div id="modalEliminar" class="bg-opacity-50 fixed inset-0 z-50 flex hidden items-center justify-center bg-black">
+    <div class="w-full max-w-md rounded-lg bg-white p-6 shadow-lg">
+        <h2 class="mb-4 text-xl font-bold text-gray-800">¿Deseas eliminar esta jornada?</h2>
+        <p id="programacionInfo" class="mb-6 text-gray-600"></p>
+        <div class="flex justify-end space-x-3">
+            <button onclick="cerrarModal()" class="rounded bg-gray-300 px-4 py-2 text-gray-800 transition-colors hover:bg-gray-400">
+                Cancelar
+            </button>
+            <form id="formEliminar" method="post" action="@Url.Action("DeleteConfirmed", "Jornadas")" class="inline">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="programacionId" />
+                <button type="submit" class="rounded bg-red-600 px-4 py-2 text-white transition-colors hover:bg-red-700">
+                    Confirmar eliminación
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+    function abrirModalEliminar(button) {
+        const id = button.dataset.id;
+        const info = button.dataset.info;
+        document.getElementById("programacionId").value = id;
+        document.getElementById("programacionInfo").textContent = info;
+        document.getElementById("modalEliminar").classList.remove("hidden");
+    }
+    function cerrarModal() {
+        document.getElementById("modalEliminar").classList.add("hidden");
+    }
+</script>

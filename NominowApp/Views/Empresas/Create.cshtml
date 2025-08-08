@@ -1,0 +1,99 @@
+﻿@model NominowApp.Models.Empresa
+
+@{
+    ViewBag.Title = "Crear Empresa";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+
+<style>
+    body {
+        font-family: "Inter", sans-serif;
+    }
+
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+
+<section class="animate-fade-in m-4 flex w-100 place-self-center bg-emerald-700/60 p-4">
+    <div class="mx-auto mt-10 grid w-fit max-w-4xl grid-cols-4 grid-rows-3 gap-4 rounded-md border bg-white p-6 shadow-md">
+        @using (Html.BeginForm("Create", "Empresas", FormMethod.Post, new { @class = "col-span-4 row-span-3 grid grid-cols-2 gap-4" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <!-- Título centrado -->
+            <div class="col-span-2 mb-4 text-center">
+                <h1 class="text-2xl font-bold text-emerald-700">Crear Empresa</h1>
+                <p class="text-gray-700">Crea una empresa con Nominow.</p>
+
+                @if (ViewBag.ErrorMessage != null)
+                {
+                    <div class="mt-2 font-semibold text-red-600">
+                        @ViewBag.ErrorMessage
+                    </div>
+                }
+
+                @Html.ValidationSummary(true, "", new { @class = "text-red-600 font-semibold mt-2" })
+            </div>
+
+            <!-- Campo: Nombre de la empresa -->
+            <div class="col-span-2">
+                @Html.EditorFor(model => model.Razon_social, new
+                {
+                    htmlAttributes = new
+                    {
+                        @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:outline-none focus:ring-2 focus:ring-emerald-500",
+                        @placeholder = "Nombre de la empresa"
+                    }
+                })
+                @Html.ValidationMessageFor(model => model.Razon_social, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Campo: Aporta al SENA (checkbox estilizado) -->
+            <div class="col-span-2 flex items-center space-x-2 place-self-center">
+                <div class="flex cursor-pointer items-center">
+                    <label class="relative flex cursor-pointer items-center">
+                        @Html.CheckBoxFor(model => model.Sena, new
+                        {
+                            @class = "peer h-5 w-5 cursor-pointer transition-all appearance-none rounded shadow hover:shadow-md border border-slate-300 checked:bg-emerald-600 checked:border-emerald-600"
+                        })
+                        <span class="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 transform text-white opacity-0 peer-checked:opacity-100">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor" stroke="currentColor" stroke-width="1">
+                                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
+                            </svg>
+                        </span>
+                    </label>
+                        <span class="ml-8 text-sm text-gray-800">¿Aporta al SENA?</span>
+                </div>
+                @Html.ValidationMessageFor(model => model.Sena, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <!-- Botón de envío -->
+            <div class="col-span-2 mt-4 text-center">
+                <input type="submit"
+                       value="Crear Empresa"
+                       class="btn h-fit w-fit cursor-pointer rounded-md bg-emerald-700 p-4 text-white transition-colors hover:bg-emerald-800" />
+            </div>
+        }
+    </div>
+</section>
+
+<div class="animate-fade-in flex flex-row justify-between gap-x-5 place-self-center">
+    @Html.ActionLink("Regresar al Menú", "Menu", "Home", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 place-self-center mx-auto w-fit" })
+
+    @Html.ActionLink("Ver Empresa", "Index", "Empresas", null, new { @class = "btn bg-emerald-700 text-white p-4 h-fit rounded-md mt-4 w-fit place-self-center mx-auto" })
+</div>

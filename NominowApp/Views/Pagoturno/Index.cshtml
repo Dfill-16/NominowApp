@@ -1,0 +1,35 @@
+﻿@model IEnumerable<NominowApp.Models.PagoTurno>
+
+@{
+    ViewBag.Title = "Pagos por Turno";
+}
+
+<h2 class="mb-4 text-2xl font-bold">Pagos por Turno</h2>
+
+<table class="w-full table-auto rounded border shadow">
+    <thead class="bg-gray-100 text-left">
+        <tr>
+            <th>Empleado</th>
+            <th>Jornada</th>
+            <th>Total Bruto</th>
+            <th>Deducciones</th>
+            <th>Total Neto</th>
+            <th>Acciones</th>
+        </tr>
+    </thead>
+    <tbody>
+        @foreach (var item in Model)
+        {
+            <tr class="border-t">
+                <td>@item.Empleado.FullName</td>
+                <td>@item.Jornada.Codigo_jornada</td>
+                <td class="font-semibold text-green-600">@item.TotalBruto:C</td>
+                <td class="text-red-600">@item.TotalDeducciones:C</td>
+                <td class="font-bold text-blue-700">@item.TotalNeto:C</td>
+                <td>
+                    @Html.ActionLink("Detalles", "Details", new { id = item.PagoTurno_id }, new { @class = "text-blue-500 hover:underline" })
+                </td>
+            </tr>
+        }
+    </tbody>
+</table>

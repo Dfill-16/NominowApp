@@ -1,0 +1,33 @@
+﻿@model NominowApp.Models.PagoTurno
+
+@{
+    ViewBag.Title = "Detalle de Pago";
+}
+
+<div class="mx-auto mt-6 w-full max-w-2xl rounded bg-white p-6 shadow">
+    <h2 class="mb-4 text-xl font-bold">Detalle de Pago del Turno</h2>
+
+    <dl class="grid grid-cols-2 gap-4 text-sm">
+        <dt class="font-semibold">Empleado:</dt>
+        <dd>@Model.Empleado.FullName</dd>
+
+        <dt class="font-semibold">Código Jornada:</dt>
+        <dd>@Model.Jornada.Codigo_jornada</dd>
+
+        <dt class="font-semibold">Fecha Jornada:</dt>
+        <dd>@Model.Jornada.fechaJornada.ToShortDateString()</dd>
+
+        <dt class="font-semibold">Total Bruto:</dt>
+        <dd class="text-green-600">$@Model.TotalBruto.ToString("N2") COP</dd>
+
+        <dt class="font-semibold">Deducciones:</dt>
+        <dd class="text-red-600">$@Model.TotalDeducciones.ToString("N2") COP</dd>
+
+        <dt class="font-semibold">Total Neto:</dt>
+        <dd class="font-bold text-blue-700">$@Model.TotalNeto.ToString("N2") COP</dd>
+    </dl>
+
+    <div class="mt-6">
+        @Html.ActionLink("Volver al listado", "Index", null, new { @class = "text-blue-500 hover:underline" })
+    </div>
+</div>

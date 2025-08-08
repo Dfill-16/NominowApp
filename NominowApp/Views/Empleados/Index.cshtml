@@ -1,0 +1,127 @@
+﻿@model IEnumerable<NominowApp.Models.Empleado>
+@using System.Linq
+
+@{
+    ViewBag.Title = "Index";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<style>
+    body {
+        font-family: "Inter", sans-serif;
+    }
+
+    @@keyframes fadeInUp {
+        0% {
+            opacity: 0;
+            transform: translateY(10px);
+        }
+
+        100% {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+
+    .animate-fade-in {
+        animation: fadeInUp 0.7s ease-out both;
+    }
+</style>
+
+<!-- Sección de la tabla con botones por fila -->
+<div class="animate-fade-in mt-8 w-10/12 place-self-center">
+    <h2 class="mb-4 text-center text-2xl font-bold text-emerald-800">
+        @(Model.FirstOrDefault()?.Empresa?.Razon_social ?? "Sin empleados registrados")
+    </h2>
+    <div class="overflow-x-auto rounded-md shadow-md">
+        <table class="min-w-full divide-y divide-gray-200">
+            <thead class="bg-emerald-700 text-white">
+                <tr>
+                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                        Nombre completo
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                        Cédula
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                        Celular
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                        Riesgo ARL
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                        Salario mensual
+                    </th>
+                    <th class="px-6 py-3 text-left text-xs font-semibold tracking-wider uppercase">
+                        % Bonificación
+                    </th>
+                    <th class="px-6 py-3 text-center text-xs font-semibold tracking-wider uppercase">
+                        Acciones
+                    </th>
+                </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-300 bg-white">
+                @foreach (var item in Model)
+                {
+                    <tr class="w-fit transition-colors duration-200 hover:bg-emerald-100">
+                        <td class="px-6 py-4 text-center text-sm text-gray-900">
+                            <div class="truncate" title="@item.FullName">
+                                @Html.DisplayFor(modelItem => item.FullName)
+                            </div>
+                        </td>
+                        <td class="p-2 text-center text-sm text-gray-900">@Html.DisplayFor(modelItem => item.Cedula)</td>
+                        <td class="p-2 text-center text-sm text-gray-900">@Html.DisplayFor(modelItem => item.Celular)</td>
+                        <td class="p-2 text-center text-sm text-gray-900">@Html.DisplayFor(modelItem => item.TipoRiesgoArl)</td>
+                        <td class="p-2 text-center text-sm text-gray-900">$@Html.DisplayFor(modelItem => item.SalarioMensualFormateado)</td>
+                        <td class="p-2 text-center text-sm text-gray-900">@Html.DisplayFor(modelItem => item.PorcentajeBonificacionFormateado)</td>
+                        <td class="p-2 text-center">
+                            <div class="flex justify-center gap-2">
+                                @Html.ActionLink("Ver", "Details", new { id = item.Empleado_id }, new { @class = "bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded text-sm" })
+                                @Html.ActionLink("Editar", "Edit", new { id = item.Empleado_id }, new { @class = "bg-blue-500 hover:bg-blue-600 text-white px-3 py-1 rounded text-sm" })
+                                <button onclick="abrirModalEliminar(@item.Empleado_id, '@item.FullName')"
+                                        class="btn mx-auto h-fit w-fit place-self-center rounded-md bg-red-600 px-2 py-1 text-sm text-white hover:bg-red-700">
+                                    Eliminar
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div class="animate-fade-in mt-6 flex flex-row justify-center gap-x-5">
+    @Html.ActionLink("Crear nuevo empleado", "Create", null, new { @class = "bg-emerald-700 text-white p-4 h-fit rounded-md" })
+    @Html.ActionLink("Regresar al Menú", "Menu", "Home", null, new { @class = "bg-emerald-700 text-white p-4 h-fit rounded-md" })
+</div>
+
+<div id="modalEliminar" class="bg-opacity-50 fixed inset-0 z-50 flex hidden items-center justify-center bg-black">
+    <div class="w-full max-w-md rounded-lg bg-white p-5 shadow-lg">
+        <h2 class="mb-2 text-xl font-bold">¿Deseas eliminar este empleado?</h2>
+        <p id="nombreCompleto" class="mb-4 text-gray-700"></p>
+        <div class="flex justify-end space-x-2">
+            <button onclick="cerrarModal()" class="rounded bg-gray-300 px-4 py-2">Cancelar</button>
+            <form id="formEliminar" method="post" action="@Url.Action("DeleteConfirmed", "Empleados")">
+                @Html.AntiForgeryToken()
+                <input type="hidden" name="id" id="Empleado_id" />
+                <button type="submit" class="rounded bg-red-600 px-4 py-2 text-white hover:bg-red-700">
+                    Confirmar eliminación
+                </button>
+            </form>
+        </div>
+    </div>
+</div>
+
+
+<script>
+    function abrirModalEliminar(id, nombreCompleto) {
+        document.getElementById("Empleado_id").value = id;
+        document.getElementById("nombreCompleto").textContent = "Empleado: " + nombreCompleto;
+        document.getElementById("modalEliminar").classList.remove("hidden");
+    }
+
+    function cerrarModal() {
+        document.getElementById("modalEliminar").classList.add("hidden");
+    }
+</script>
