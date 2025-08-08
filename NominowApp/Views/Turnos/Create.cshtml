@@ -99,41 +99,62 @@
 
             <!-- Hora de almuerzo inicio -->
             <div class="px-4 py-6 sm:px-0" id="almuerzoInicio">
-                <div class="flex flex-row gap-4">
+                <div class="flex flex-row items-center gap-4">
                     @Html.LabelFor(m => m.HoraInicioAlmuerzo, "Hora de almuerzo (inicio)", new { @class = "text-sm font-medium text-gray-700" })
+
+                    <!-- Horas (1 - 12) -->
                     <select name="HoraInicioAlmuerzoHoras" id="HoraInicioAlmuerzoHoras" class="rounded border px-2 py-1">
-                        @for (int i = 0; i < 24; i++)
+                        @for (int i = 1; i <= 12; i++)
                         {
                             <option value="@i.ToString("D2")">@i.ToString("D2")</option>
                         }
                     </select>
+
+                    <!-- Minutos -->
                     <select name="HoraInicioAlmuerzoMinutos" id="HoraInicioAlmuerzoMinutos" class="rounded border px-2 py-1">
                         <option value="00">00</option>
                         <option value="15">15</option>
                         <option value="30">30</option>
                         <option value="45">45</option>
                     </select>
+
+                    <!-- AM/PM -->
+                    <select name="HoraInicioAlmuerzoMeridiano" id="HoraInicioAlmuerzoMeridiano" class="rounded border px-2 py-1">
+                        <option value="AM">AM</option>
+                        <option value="PM">PM</option>
+                    </select>
                 </div>
             </div>
 
             <!-- Hora de almuerzo fin -->
             <div class="px-4 py-6 sm:px-0" id="almuerzoFin">
-                <div class="flex flex-row gap-4">
+                <div class="flex flex-row items-center gap-4">
                     @Html.LabelFor(m => m.HoraFinAlmuerzo, "Hora de almuerzo (fin)", new { @class = "text-sm font-medium text-gray-700" })
+
+                    <!-- Horas (1 - 12) -->
                     <select name="HoraFinAlmuerzoHoras" id="HoraFinAlmuerzoHoras" class="rounded border px-2 py-1">
-                        @for (int i = 0; i < 24; i++)
+                        @for (int i = 1; i <= 12; i++)
                         {
                             <option value="@i.ToString("D2")">@i.ToString("D2")</option>
                         }
                     </select>
+
+                    <!-- Minutos -->
                     <select name="HoraFinAlmuerzoMinutos" id="HoraFinAlmuerzoMinutos" class="rounded border px-2 py-1">
                         <option value="00">00</option>
                         <option value="15">15</option>
                         <option value="30">30</option>
                         <option value="45">45</option>
                     </select>
+
+                    <!-- AM/PM -->
+                    <select name="HoraFinAlmuerzoMeridiano" id="HoraFinAlmuerzoMeridiano" class="rounded border px-2 py-1">
+                        <option value="AM">AM</option>
+                        <option value="PM">PM</option>
+                    </select>
                 </div>
             </div>
+
 
             <!-- Botones -->
             <div class="px-4 py-6 sm:px-0">

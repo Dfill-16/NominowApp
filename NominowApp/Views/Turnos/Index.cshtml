@@ -7,6 +7,21 @@
     var turnosConAlmuerzo = Model.Where(t => t.TiempoAlmuerzo).ToList();
 }
 
+@functions {
+    public static string FormatearDecimalAHoras(decimal horas)
+    {
+        int horasEnteras = (int)horas;
+        int minutos = (int)((horas - horasEnteras) * 60);
+
+        if (horasEnteras > 0 && minutos > 0)
+            return $"{horasEnteras} h {minutos} min";
+        if (horasEnteras > 0)
+            return $"{horasEnteras} h";
+        return $"{minutos} min";
+    }
+}
+
+
 <style>
     body {
         font-family: "Inter", sans-serif;
@@ -64,9 +79,9 @@
                         @foreach (var turno in turnosSinAlmuerzo)
                         {
                             <tr class="transition-colors duration-200 hover:bg-emerald-100">
-                                <td class="px-4 py-4 text-sm text-gray-900">@turno.HoraEntrada.ToString(@"hh\:mm")</td>
-                                <td class="px-4 py-4 text-sm text-gray-900">@turno.HoraSalida.ToString(@"hh\:mm")</td>
-                                <td class="px-4 py-4 text-sm text-gray-900">@turno.HorasTurno.ToString("F2") hrs</td>
+                                <td class="px-4 py-4 text-sm text-gray-900">@DateTime.Today.Add(turno.HoraEntrada).ToString("hh:mm tt")</td>
+                                <td class="px-4 py-4 text-sm text-gray-900">@DateTime.Today.Add(turno.HoraSalida).ToString("hh:mm tt")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@FormatearDecimalAHoras(turno.HorasTurno)</td>
                                 <td class="px-4 py-4 text-center">
                                     <div class="flex justify-center gap-2">
                                         @Html.ActionLink("Ver", "Details", new { id = turno.Turno_id }, new { @class = "bg-emerald-500 hover:bg-emerald-600 text-white px-3 py-1 rounded text-sm" })
@@ -134,13 +149,13 @@
                         @foreach (var turno in turnosConAlmuerzo)
                         {
                             <tr class="transition-colors duration-200 hover:bg-emerald-100">
-                                <td class="px-3 py-4 text-sm text-gray-900">@turno.HoraEntrada.ToString(@"hh\:mm")</td>
-                                <td class="px-3 py-4 text-sm text-gray-900">@turno.HoraSalida.ToString(@"hh\:mm")</td>
-                                <td class="px-3 py-4 text-sm text-gray-900">@(turno.HoraInicioAlmuerzo?.ToString(@"hh\:mm") ?? "N/A")</td>
-                                <td class="px-3 py-4 text-sm text-gray-900">@(turno.HoraFinAlmuerzo?.ToString(@"hh\:mm") ?? "N/A")</td>
-                                <td class="px-3 py-4 text-sm text-gray-900">@(turno.HorasTiempoAlmuerzo.ToString("F2") ?? "0") hrs</td>
-                                <td class="px-3 py-4 text-sm text-gray-900">@turno.HorasTurno.ToString("F2") hrs</td>
-                                <td class="px-3 py-4 text-sm text-gray-900">@turno.HorasNetas.ToString("F2") hrs</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@DateTime.Today.Add(turno.HoraEntrada).ToString("hh:mm tt")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@DateTime.Today.Add(turno.HoraSalida).ToString("hh:mm tt")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@(turno.HoraInicioAlmuerzo.HasValue ? DateTime.Today.Add(turno.HoraInicioAlmuerzo.Value).ToString("hh:mm tt") : "N/A")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@(turno.HoraFinAlmuerzo.HasValue ? DateTime.Today.Add(turno.HoraFinAlmuerzo.Value).ToString("hh:mm tt") : "N/A")</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@FormatearDecimalAHoras(turno.HorasTiempoAlmuerzo)</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@FormatearDecimalAHoras(turno.HorasTurno)</td>
+                                <td class="px-3 py-4 text-sm text-gray-900">@FormatearDecimalAHoras(turno.HorasNetas)</td>
                                 <td class="px-3 py-4 text-center">
                                     <div class="flex justify-center gap-1">
                                         @Html.ActionLink("Ver", "Details", new { id = turno.Turno_id }, new { @class = "bg-emerald-500 hover:bg-emerald-600 text-white px-2 py-1 rounded text-xs" })
