@@ -141,13 +141,6 @@ namespace NominowApp.Controllers
                     ViewBag.Turno_id = new SelectList(db.Turnos, "Turno_id", "InfoTurno", programacionJornada.Turno_id);
                     return View(programacionJornada);
                 }
-                else if (ex.InnerException?.InnerException?.Message.Contains("REFERENCE constraint") == true)
-                {
-                    mensaje = "No se puede modificar/eliminar por tener relaciones dependientes.";
-                    ViewBag.Empleado_id = new SelectList(db.Empleados, "Empleado_id", "FullName", programacionJornada.Empleado_id);
-                    ViewBag.Turno_id = new SelectList(db.Turnos, "Turno_id", "InfoTurno", programacionJornada.Turno_id);
-                    return View(programacionJornada);
-                }
 
                 ModelState.AddModelError("", mensaje);
                 ViewBag.Empleado_id = new SelectList(db.Empleados, "Empleado_id", "FullName", programacionJornada.Empleado_id);

@@ -20,13 +20,22 @@
             <!-- Hora de entrada -->
             <div class="px-4 py-6 sm:px-0">
                 <div class="flex flex-row gap-4">
-                    @Html.Label("Hora de entrada", new { @class = "text-sm font-medium text-gray-700" })
-                    <select name="HoraEntradaHoras" class="rounded border px-2 py-1">
-                        @for (int i = 0; i < 24; i++)
+                    @{
+                        int? selectedHoraEntrada = null;
+                        string selectedPeriodoEntrada = "AM"; // Valor por defecto
+                        if (Model.HoraEntrada != null)
                         {
-                            <option value="@i.ToString("D2")" @(Model.HoraEntrada.Hours == i ? "selected" : null)>@i.ToString("D2")</option>
+                            var h24 = Model.HoraEntrada.Hours;
+                            selectedHoraEntrada = (h24 % 12) == 0 ? 12 : h24 % 12;
+                            selectedPeriodoEntrada = h24 >= 12 ? "PM" : "AM";
                         }
-                    </select>
+                    }
+
+                    @Html.Label("Hora de entrada", new { @class = "text-sm font-medium text-gray-700" })
+
+                    @Html.DropDownList("HoraEntradaHoras", new SelectList(Enumerable.Range(1, 12).Select(i => new { Value = i, Text = i.ToString("D2") }),
+                    "Value", "Text", selectedHoraEntrada), new { @class = "border rounded px-2 py-1" })
+
                     <select name="HoraEntradaMinutos" class="rounded border px-2 py-1">
                         @{ var mins = new[] { "00", "15", "30", "45" }; }
                         @foreach (var min in mins)
@@ -34,6 +43,13 @@
                             <option value="@min" @(Model.HoraEntrada.Minutes.ToString("D2") == min ? "selected" : null)>@min</option>
                         }
                     </select>
+
+                    <select id="HoraEntradaPeriodo" name="HoraEntradaPeriodo" class="rounded border px-2 py-1">
+                        <option value="AM" @(selectedPeriodoEntrada == "AM" ? "selected" : "")>AM</option>
+                        <option value="PM" @(selectedPeriodoEntrada == "PM" ? "selected" : "")>PM</option>
+                    </select>
+
+
                 </div>
             </div>
 
@@ -41,18 +57,33 @@
             <div class="px-4 py-6 sm:px-0">
                 <div class="flex flex-row gap-4">
                     @Html.Label("Hora de salida", new { @class = "text-sm font-medium text-gray-700" })
-                    <select name="HoraSalidaHoras" class="rounded border px-2 py-1">
-                        @for (int i = 0; i < 24; i++)
+
+                    @{
+                        int? selectedHoraSalida = null;
+                        string selectedPeriodoSalida = "AM"; // Valor por defecto
+                        if (Model?.HoraSalida != null)
                         {
-                            <option value="@i.ToString("D2")" @(Model.HoraSalida.Hours == i ? "selected" : null)>@i.ToString("D2")</option>
+                            var h24 = Model.HoraSalida.Hours;
+                            selectedHoraSalida = (h24 % 12) == 0 ? 12 : h24 % 12;
+                            selectedPeriodoSalida = h24 >= 12 ? "PM" : "AM";
                         }
-                    </select>
+                    }
+
+                    @Html.DropDownList("HoraSalidaHoras", new SelectList(Enumerable.Range(1, 12).Select(i => new { Value = i, Text = i.ToString("D2") }),
+                            "Value", "Text", selectedHoraSalida), new { @class = "border rounded px-2 py-1" })
+
                     <select name="HoraSalidaMinutos" class="rounded border px-2 py-1">
                         @foreach (var min in mins)
                         {
                             <option value="@min" @(Model.HoraSalida.Minutes.ToString("D2") == min ? "selected" : null)>@min</option>
                         }
                     </select>
+
+                    <select id="HoraSalidaPeriodo" name="HoraSalidaPeriodo" class="rounded border px-2 py-1">
+                        <option value="AM" @(selectedPeriodoSalida == "AM" ? "selected" : "")>AM</option>
+                        <option value="PM" @(selectedPeriodoSalida == "PM" ? "selected" : "")>PM</option>
+                    </select>
+
                 </div>
             </div>
 
@@ -73,17 +104,35 @@
             <div class="px-4 py-6 sm:px-0" id="almuerzoInicio">
                 <div class="flex flex-row gap-4">
                     @Html.Label("Hora de almuerzo (inicio)", new { @class = "text-sm font-medium text-gray-700" })
-                    <select name="HoraAlmuerzoInicioHoras" class="rounded border px-2 py-1">
-                        @for (int i = 0; i < 24; i++)
+
+                    @{
+                        int? selectedHoraInicioAl = null;
+                        string selectedPeriodoInicioAl = "AM"; // Valor por defecto
+                        if (Model.HoraInicioAlmuerzo != null)
                         {
-                            <option value="@i.ToString("D2")" @(Model.HoraInicioAlmuerzo?.Hours == i ? "selected" : null)>@i.ToString("D2")</option>
+                            var h24 = Model.HoraInicioAlmuerzo?.Hours;
+                            selectedHoraInicioAl = (h24 % 12) == 0 ? 12 : h24 % 12;
+                            selectedPeriodoInicioAl = h24 >= 12 ? "PM" : "AM";
                         }
-                    </select>
-                    <select name="HoraAlmuerzoInicioMinutos" class="rounded border px-2 py-1">
+                    }
+
+                    @Html.DropDownList("HoraInicioAlmuerzoHoras", new SelectList(Enumerable.Range(1, 12).Select(i => new { Value = i, Text = i.ToString("D2") }),
+                        "Value", "Text", selectedHoraInicioAl), new { @class = "border rounded px-2 py-1" })
+
+
+
+                    <!-- Minutos -->
+                    <select name="HoraInicioAlmuerzoMinutos" id="HoraInicioAlmuerzoMinutos" class="rounded border px-2 py-1">
                         @foreach (var min in mins)
                         {
                             <option value="@min" @(Model.HoraInicioAlmuerzo?.Minutes.ToString("D2") == min ? "selected" : null)>@min</option>
                         }
+                    </select>
+
+                    <!-- AM/PM -->
+                    <select name="HoraInicioAlmuerzoMeridiano" id="HoraInicioAlmuerzoMeridiano" class="rounded border px-2 py-1">
+                        <option value="AM" @(selectedPeriodoInicioAl == "AM" ? "selected" : "")>AM</option>
+                        <option value="PM" @(selectedPeriodoInicioAl == "PM" ? "selected" : "")>PM</option>
                     </select>
                 </div>
             </div>
@@ -92,17 +141,33 @@
             <div class="px-4 py-6 sm:px-0" id="almuerzoFin">
                 <div class="flex flex-row gap-4">
                     @Html.Label("Hora de almuerzo (fin)", new { @class = "text-sm font-medium text-gray-700" })
-                    <select name="HoraFinAlmuerzoHoras" class="rounded border px-2 py-1">
-                        @for (int i = 0; i < 24; i++)
+
+                    @{
+                        int? selectedHoraFinAl = null;
+                        string selectedPeriodoFinAl = "AM"; // Valor por defecto
+                        if (Model?.HoraFinAlmuerzo != null)
                         {
-                            <option value="@i.ToString("D2")" @(Model.HoraFinAlmuerzo?.Hours == i ? "selected" : null)>@i.ToString("D2")</option>
+                            var h24 = Model.HoraFinAlmuerzo?.Hours;
+                            selectedHoraFinAl = (h24 % 12) == 0 ? 12 : h24 % 12;
+                            selectedPeriodoFinAl = h24 >= 12 ? "PM" : "AM";
                         }
-                    </select>
-                    <select name="HoraFinAlmuerzoMinutos" class="rounded border px-2 py-1">
+                    }
+
+                    @Html.DropDownList("HoraFinAlmuerzoHoras", new SelectList(Enumerable.Range(1, 12).Select(i => new { Value = i, Text = i.ToString("D2") }),
+                        "Value", "Text", selectedHoraFinAl), new { @class = "border rounded px-2 py-1" })
+
+                    <!-- Minutos -->
+                    <select name="HoraFinAlmuerzoMinutos" id="HoraFinAlmuerzoMinutos" class="rounded border px-2 py-1">
                         @foreach (var min in mins)
                         {
                             <option value="@min" @(Model.HoraFinAlmuerzo?.Minutes.ToString("D2") == min ? "selected" : null)>@min</option>
                         }
+                    </select>
+
+                    <!-- AM/PM -->
+                    <select name="HoraFinAlmuerzoMeridiano" id="HoraFinAlmuerzoMeridiano" class="rounded border px-2 py-1">
+                        <option value="AM" @(selectedPeriodoFinAl == "AM" ? "selected" : "")>AM</option>
+                        <option value="PM" @(selectedPeriodoFinAl == "PM" ? "selected" : "")>PM</option>
                     </select>
                 </div>
             </div>

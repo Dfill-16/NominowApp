@@ -91,6 +91,20 @@
     </div>
 </div>
 
+@if (TempData["SuccessMensaje"] != null)
+{
+    <div id="alerta" class="m-4 rounded bg-green-100 p-4 text-green-800">
+        @TempData["SuccessMensaje"]
+    </div>
+}
+
+@if (TempData["ErrorMensaje"] != null)
+{
+    <div id="alerta" class="m-4 rounded bg-red-100 p-4 text-red-800">
+        @TempData["ErrorMensaje"]
+    </div>
+}
+
 <div class="animate-fade-in mt-6 flex flex-row justify-center gap-x-5">
     @Html.ActionLink("Crear nuevo empleado", "Create", null, new { @class = "bg-emerald-700 text-white p-4 h-fit rounded-md" })
     @Html.ActionLink("Regresar al Menú", "Menu", "Home", null, new { @class = "bg-emerald-700 text-white p-4 h-fit rounded-md" })
@@ -124,4 +138,15 @@
     function cerrarModal() {
         document.getElementById("modalEliminar").classList.add("hidden");
     }
+
+    document.addEventListener("DOMContentLoaded", function () {
+        const alerta = document.getElementById("alerta");
+        if (alerta) {
+            setTimeout(() => {
+                alerta.style.transition = "opacity 0.5s";
+                alerta.style.opacity = "0";
+                setTimeout(() => alerta.remove(), 500)
+            }, 5000)
+        }
+    });
 </script>

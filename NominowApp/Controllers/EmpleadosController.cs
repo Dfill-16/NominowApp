@@ -2,6 +2,7 @@
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Net;
 using System.Web;
@@ -50,45 +51,64 @@ namespace NominowApp.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create([Bind(Include = "Empleado_id,Nombre,Apellido,Cedula,Celular,TipoRiesgoArl,SalarioMensual,PorcentajeBonificacion,FondoPensiones,Empresa_id")] Empleado empleado)
         {
-            if (ModelState.IsValid)
+            ViewBag.Empresa_id = new SelectList(db.Empresas, "Empresa_id", "Razon_social", empleado?.Empresa_id);
+
+            if (!ModelState.IsValid)
             {
-                if (empleado.SalarioMensual <= 2847000)
-                {
-                    empleado.AuxilioTransporte = true;
-                    empleado.AuxilioTransporteValor = 200000; // Valor del auxilio de transporte
-                }
-                else { 
-                    empleado.AuxilioTransporte = false;
-                    empleado.AuxilioTransporteValor = 0; // No aplica auxilio de transporte
-                }
+                return View(empleado);
+            }
 
-                empleado.PorcentajeDeducciones = 8; // Porcentaje de deducciones por defecto
+            if (empleado.SalarioMensual <= 2847000)
+            {
+                empleado.AuxilioTransporte = true;
+                empleado.AuxilioTransporteValor = 200000; // Valor del auxilio de transporte
+            }
+            else
+            {
+                empleado.AuxilioTransporte = false;
+                empleado.AuxilioTransporteValor = 0; // No aplica auxilio de transporte
+            }
 
-                if (empleado.SalarioMensual >= 5694000 && empleado.SalarioMensual < 22776000)
-                {
-                    empleado.PorcentajeDeducciones += 1;
-                }
-                else if (empleado.SalarioMensual >= 22776000 && empleado.SalarioMensual < 24199500) 
-                {
-                    empleado.PorcentajeDeducciones += 1.2m;
-                }
-                else if (empleado.SalarioMensual >= 24199500) 
-                {
-                    empleado.PorcentajeDeducciones += 2;
-                }
+            empleado.PorcentajeDeducciones = 8; // Porcentaje de deducciones por defecto
 
+            if (empleado.SalarioMensual >= 5694000 && empleado.SalarioMensual < 22776000)
+            {
+                empleado.PorcentajeDeducciones += 1;
+            }
+            else if (empleado.SalarioMensual >= 22776000 && empleado.SalarioMensual < 24199500)
+            {
+                empleado.PorcentajeDeducciones += 1.2m;
+            }
+            else if (empleado.SalarioMensual >= 24199500)
+            {
+                empleado.PorcentajeDeducciones += 2;
+            }
+
+            try
+            {
                 db.Empleados.Add(empleado);
                 var empresa = db.Empresas.Find(empleado.Empresa_id);
                 if (empresa != null)
                 {
-                    empresa.CantidadEmpleados += 1; 
+                    empresa.CantidadEmpleados += 1;
                 }
                 db.SaveChanges();
+                TempData["SuccessMensaje"] = "Empleado creado correctamente.";
                 return RedirectToAction("Index");
             }
-
-            ViewBag.Empresa_id = new SelectList(db.Empresas, "Empresa_id", "Razon_social", empleado.Empresa_id);
-            return View(empleado);
+            catch (Exception ex)
+            {
+                if (ex.InnerException?.InnerException?.Message.Contains("duplicate key") == true)
+                {
+                    ModelState.AddModelError("", "Revise, los campos cédula o celular no pueden repetirse.");
+                }
+                else
+                {
+                    ModelState.AddModelError("", "Error de base de datos: " + ex.InnerException?.InnerException?.Message);
+                }
+                ViewBag.Empresa_id = new SelectList(db.Empresas, "Empresa_id", "Razon_social", empleado.Empresa_id);
+                return View(empleado);
+            }
         }
 
         // GET: Empleados/Edit/5
@@ -114,40 +134,59 @@ namespace NominowApp.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Edit([Bind(Include = "Empleado_id,Nombre,Apellido,Cedula,Celular,TipoRiesgoArl,SalarioMensual,PorcentajeBonificacion,PorcentajeDeducciones,FondoPensiones,Empresa_id")] Empleado empleado)
         {
-            if (ModelState.IsValid)
+            ViewBag.Empresa_id = new SelectList(db.Empresas, "Empresa_id", "Razon_social", empleado.Empresa_id);
+
+            if (!ModelState.IsValid)
             {
-                if (empleado.SalarioMensual <= 2847000)
+                return View(empleado);
+            }
+
+            if (empleado.SalarioMensual <= 2847000)
+            {
+                empleado.AuxilioTransporte = true;
+                empleado.AuxilioTransporteValor = 200000; // Valor del auxilio de transporte (2025)
+            }
+            else
+            {
+                empleado.AuxilioTransporte = false;
+                empleado.AuxilioTransporteValor = 0; // No aplica auxilio de transporte
+            }
+
+            empleado.PorcentajeDeducciones = 8; // Porcentaje de deducciones por defecto
+
+            if (empleado.SalarioMensual >= 5694000 && empleado.SalarioMensual < 22776000)
+            {
+                empleado.PorcentajeDeducciones += 1;
+            }
+            else if (empleado.SalarioMensual >= 22776000 && empleado.SalarioMensual < 24199500)
+            {
+                empleado.PorcentajeDeducciones += 1.2m;
+            }
+            else if (empleado.SalarioMensual >= 24199500)
+            {
+                empleado.PorcentajeDeducciones += 2;
+            }
+
+            try 
+            {
+                db.Entry(empleado).State = EntityState.Modified;
+                db.SaveChanges();
+                TempData["SuccessMensaje"] = "Empleado editado correctamente.";
+                return RedirectToAction("Index");
+            }
+            catch (Exception ex)
+            {
+                if (ex.InnerException?.InnerException?.Message.Contains("duplicate key") == true)
                 {
-                    empleado.AuxilioTransporte = true;
-                    empleado.AuxilioTransporteValor = 200000; // Valor del auxilio de transporte (2025)
+                    ModelState.AddModelError("", "Revise, los campos cédula o celular no pueden repetirse.");
                 }
                 else
                 {
-                    empleado.AuxilioTransporte = false;
-                    empleado.AuxilioTransporteValor = 0; // No aplica auxilio de transporte
+                    ModelState.AddModelError("", "Error de base de datos: " + ex.InnerException?.InnerException?.Message);
                 }
-
-                empleado.PorcentajeDeducciones = 8; // Porcentaje de deducciones por defecto
-
-                if (empleado.SalarioMensual >= 5694000 && empleado.SalarioMensual < 22776000)
-                {
-                    empleado.PorcentajeDeducciones += 1;
-                }
-                else if (empleado.SalarioMensual >= 22776000 && empleado.SalarioMensual < 24199500)
-                {
-                    empleado.PorcentajeDeducciones += 1.2m;
-                }
-                else if (empleado.SalarioMensual >= 24199500)
-                {
-                    empleado.PorcentajeDeducciones += 2;
-                }
-
-                db.Entry(empleado).State = EntityState.Modified;
-                db.SaveChanges();
-                return RedirectToAction("Index");
+                ViewBag.Empresa_id = new SelectList(db.Empresas, "Empresa_id", "Razon_social", empleado.Empresa_id);
+                return View(empleado);
             }
-            ViewBag.Empresa_id = new SelectList(db.Empresas, "Empresa_id", "Razon_social", empleado.Empresa_id);
-            return View(empleado);
         }
 
         // GET: Empleados/Delete/5
@@ -170,14 +209,34 @@ namespace NominowApp.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            Empleado empleado = db.Empleados.Find(id);
-            db.Empleados.Remove(empleado);
-            var empresa = db.Empresas.Find(empleado.Empresa_id);
-            if (empresa != null)
+            try
             {
-                empresa.CantidadEmpleados -= 1; 
+                Empleado empleado = db.Empleados.Find(id);
+                if (empleado != null)
+                {
+                    db.Empleados.Remove(empleado);
+                    var empresa = db.Empresas.Find(empleado.Empresa_id);
+
+                    int cambios = db.SaveChanges();
+
+                    if (cambios > 0 && empresa != null)
+                    {
+                        empresa.CantidadEmpleados -= 1;
+                        db.SaveChanges();
+                    }
+                }
             }
-            db.SaveChanges();
+            catch (Exception ex)
+            {
+                if (ex.InnerException?.InnerException?.Message.Contains("REFERENCE constraint") == true)
+                {
+                    TempData["ErrorMensaje"] = "No se puede modificar/eliminar por tener relaciones dependientes.";
+                }
+                else
+                {
+                    TempData["ErrorMensaje"] = "Ocurrió un error inesperado al eliminar la empresa.";
+                }
+            }
             return RedirectToAction("Index");
         }
 

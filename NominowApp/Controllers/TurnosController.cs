@@ -49,6 +49,7 @@ namespace NominowApp.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult Create([Bind(Include = "Turno_id")] Turno turno)
         {
+
             // Armado manual de TimeSpan desde los selects
             try
             {
@@ -142,6 +143,7 @@ namespace NominowApp.Controllers
 
                 db.Turnos.Add(turno);
                 db.SaveChanges();
+                TempData["SuccessMensaje"] = "Turno creado exitosamente.";
                 return RedirectToAction("Index");
             }
 
@@ -177,14 +179,18 @@ namespace NominowApp.Controllers
             try
             {
                 // HoraEntrada
-                int horaEntradaH = int.Parse(Request["HoraEntradaHoras"]);
+                int horaEntradaH12 = int.Parse(Request["HoraEntradaHoras"]);
                 int horaEntradaM = int.Parse(Request["HoraEntradaMinutos"]);
-                turno.HoraEntrada = new TimeSpan(horaEntradaH, horaEntradaM, 0);
+                string periodoEntrada = Request["HoraEntradaPeriodo"];
+                int horaEntradaH24 = ConvertTo24HourFormat(horaEntradaH12, periodoEntrada);
+                turno.HoraEntrada = new TimeSpan(horaEntradaH24, horaEntradaM, 0);
 
                 // HoraSalida
-                int horaSalidaH = int.Parse(Request["HoraSalidaHoras"]);
+                int horaSalidaH12 = int.Parse(Request["HoraSalidaHoras"]);
                 int horaSalidaM = int.Parse(Request["HoraSalidaMinutos"]);
-                turno.HoraSalida = new TimeSpan(horaSalidaH, horaSalidaM, 0);
+                string periodoSalida = Request["HoraSalidaPeriodo"];
+                int horaSalidaH24 = ConvertTo24HourFormat(horaSalidaH12, periodoSalida);
+                turno.HoraSalida = new TimeSpan(horaSalidaH24, horaSalidaM, 0);
 
                 bool tiempoAlmuerzoChecked = Request.Form.GetValues("TiempoAlmuerzo")?.FirstOrDefault() == "true";
                 turno.TiempoAlmuerzo = tiempoAlmuerzoChecked;
@@ -192,13 +198,17 @@ namespace NominowApp.Controllers
                 // Si hay tiempo de almuerzo, armar sus campos
                 if (turno.TiempoAlmuerzo)
                 {
-                    int almuerzoInicioH = int.Parse(Request["HoraAlmuerzoInicioHoras"]);
-                    int almuerzoInicioM = int.Parse(Request["HoraAlmuerzoInicioMinutos"]);
-                    turno.HoraInicioAlmuerzo = new TimeSpan(almuerzoInicioH, almuerzoInicioM, 0);
+                    int horaInicioAlmuerzoH12 = int.Parse(Request["HoraInicioAlmuerzoHoras"]);
+                    int horaInicioAlmuerzoM = int.Parse(Request["HoraInicioAlmuerzoMinutos"]);
+                    string periodoInicioAlmuerzo = Request["HoraInicioAlmuerzoMeridiano"];
+                    int horaInicioAlmuerzoH24 = ConvertTo24HourFormat(horaInicioAlmuerzoH12, periodoInicioAlmuerzo);
+                    turno.HoraInicioAlmuerzo = new TimeSpan(horaInicioAlmuerzoH24, horaInicioAlmuerzoM, 0);
 
-                    int almuerzoFinH = int.Parse(Request["HoraFinAlmuerzoHoras"]);
-                    int almuerzoFinM = int.Parse(Request["HoraFinAlmuerzoMinutos"]);
-                    turno.HoraFinAlmuerzo = new TimeSpan(almuerzoFinH, almuerzoFinM, 0);
+                    int horaFinAlmuerzoH12 = int.Parse(Request["HoraFinAlmuerzoHoras"]);
+                    int horaFinAlmuerzoM = int.Parse(Request["HoraFinAlmuerzoMinutos"]);
+                    string periodoFinAlmuerzo = Request["HoraFinAlmuerzoMeridiano"];
+                    int horaFinAlmuerzoH24 = ConvertTo24HourFormat(horaFinAlmuerzoH12, periodoFinAlmuerzo);
+                    turno.HoraFinAlmuerzo = new TimeSpan(horaFinAlmuerzoH24, horaFinAlmuerzoM, 0);
                 }
                 else
                 {
@@ -233,12 +243,17 @@ namespace NominowApp.Controllers
                         if (turno.HoraFinAlmuerzo > turno.HoraSalida || turno.HoraInicioAlmuerzo < turno.HoraEntrada)
                         {
                             ModelState.AddModelError("", "El tiempo de almuerzo debe estar dentro del turno.");
-                            return View(turno);
+                            return View(turno);    
+                        }
+                        foreach (var key in Request.Form.AllKeys)
+                        {
+                            System.Diagnostics.Debug.WriteLine($"{key} = {Request[key]}");
                         }
 
                     }
                     db.Entry(turno).State = EntityState.Modified;
                     db.SaveChanges();
+                    TempData["SuccessMensaje"] = "Turno editado exitosamente.";
                     return RedirectToAction("Index");
                 }
             }
@@ -277,8 +292,24 @@ namespace NominowApp.Controllers
         public ActionResult DeleteConfirmed(int id)
         {
             Turno turno = db.Turnos.Find(id);
-            db.Turnos.Remove(turno);
-            db.SaveChanges();
+
+            try
+            {
+                db.Turnos.Remove(turno);
+                db.SaveChanges();
+                TempData["SuccessMensaje"] = "Turno eliminado exitosamente.";
+            }
+            catch (Exception ex)
+            {
+                if (ex.InnerException?.InnerException?.Message.Contains("REFERENCE constraint") == true)
+                {
+                    TempData["ErrorMensaje"] = "No se puede modificar/eliminar por tener relaciones dependientes.";
+                }
+                else
+                {
+                    TempData["ErrorMensaje"] = "Ocurrió un error inesperado al eliminar la empleado.";
+                }
+            }
             return RedirectToAction("Index");
         }
 

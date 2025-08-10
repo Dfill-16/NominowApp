@@ -18,7 +18,7 @@ namespace NominowApp.Controllers
             var pagos = db.PagoTurno
                 .Include(p => p.Empleado)
                 .Include(p => p.Jornada);
-            return View(pagos.ToList());
+            return View(pagos.ToList().OrderBy(i => i.Jornada.fechaJornada));
         }
 
         // GET: PagoTurno/Details/5

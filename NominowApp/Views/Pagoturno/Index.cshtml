@@ -4,32 +4,38 @@
     ViewBag.Title = "Pagos por Turno";
 }
 
-<h2 class="mb-4 text-2xl font-bold">Pagos por Turno</h2>
+<h2 class="mb-4 text-center text-2xl font-bold">Pagos por Turno</h2>
 
-<table class="w-full table-auto rounded border shadow">
-    <thead class="bg-gray-100 text-left">
-        <tr>
-            <th>Empleado</th>
-            <th>Jornada</th>
-            <th>Total Bruto</th>
-            <th>Deducciones</th>
-            <th>Total Neto</th>
-            <th>Acciones</th>
-        </tr>
-    </thead>
-    <tbody>
-        @foreach (var item in Model)
-        {
-            <tr class="border-t">
-                <td>@item.Empleado.FullName</td>
-                <td>@item.Jornada.Codigo_jornada</td>
-                <td class="font-semibold text-green-600">@item.TotalBruto:C</td>
-                <td class="text-red-600">@item.TotalDeducciones:C</td>
-                <td class="font-bold text-blue-700">@item.TotalNeto:C</td>
-                <td>
-                    @Html.ActionLink("Detalles", "Details", new { id = item.PagoTurno_id }, new { @class = "text-blue-500 hover:underline" })
-                </td>
+<div class="container mb-8 p-6">
+
+    <table class="table-hover w-full table-auto rounded border shadow">
+        <thead class="bg-emerald-700 text-center">
+            <tr class="text-white">
+                <th class="p-1">Empleado</th>
+                <th>Jornada</th>
+                <th>Fecha</th>
+                <th>Total Bruto</th>
+                <th>Deducciones</th>
+                <th>Total Neto</th>
+                <th>Acciones</th>
             </tr>
-        }
-    </tbody>
-</table>
+        </thead>
+        <tbody class="bg-gray-50">
+            @foreach (var item in Model)
+            {
+                <tr class="m-1 border text-center">
+                    <td class="py-3">@item.Empleado.FullName</td>
+                    <td>@item.Jornada.Codigo_jornada</td>
+                    <td>@item.Jornada.fechaJornada.ToString("d")</td>
+                    <td class="flex-row px-1 text-center text-sm text-blue-700"><p class="m-2 rounded-full bg-blue-100 px-0 py-1">$@item.TotalBruto COP</p></td>
+                    <td class="flex-row px-1 text-center text-sm text-red-600"><p class="m-2 rounded-xl bg-red-100 px-0 py-1">$@item.TotalDeducciones COP</p></td>
+                    <td class="flex-row px-1 text-center text-sm text-emerald-600"><p class="m-2 rounded-xl bg-emerald-100 px-0 py-1">$@item.TotalNeto COP</p></td>
+                    <td>
+                        @Html.ActionLink("Detalles", "Details", new { id = item.PagoTurno_id }, new { @class = "bg-blue-400 rounded-md p-2 text-white text-sm hover:underline" })
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+
+</div>

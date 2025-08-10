@@ -1,12 +1,14 @@
-﻿using System;
+﻿using NominowApp.Models;
+using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Data.Entity;
+using System.Data.SqlClient;
 using System.Linq;
 using System.Net;
 using System.Web;
 using System.Web.Mvc;
-using NominowApp.Models;
+using System.Web.Services.Description;
 
 namespace NominowApp.Controllers
 {
@@ -37,11 +39,12 @@ namespace NominowApp.Controllers
             {
                 db.Empresas.Add(empresa);
                 db.SaveChanges();
+                TempData["SuccessMensaje"] = "Empresa creada Exitosamente.";
                 return RedirectToAction("Index");
             }
             else if (db.Empresas.Count() >= 1)
             {
-                TempData["ErrorMessage"] = "Ya existe una empresa registrada. No se puede crear otra empresa.";
+                TempData["ErrorMensaje"] = "Ya existe una empresa registrada. No se puede crear otra empresa.";
                 return RedirectToAction("Index");
             }
             else
@@ -78,6 +81,7 @@ namespace NominowApp.Controllers
             {
                 db.Entry(empresa).State = EntityState.Modified;
                 db.SaveChanges();
+                TempData["SuccessMensaje"] = "Empresa editada Exitosamente.";
                 return RedirectToAction("Index");
             }
             else
@@ -107,13 +111,28 @@ namespace NominowApp.Controllers
         [ValidateAntiForgeryToken]
         public ActionResult DeleteConfirmed(int id)
         {
-            Empresa empresa = db.Empresas.Find(id);
-            if (empresa != null)
+            try
             {
-                db.Empresas.Remove(empresa);
-                db.SaveChanges();
+                Empresa empresa = db.Empresas.Find(id);
+                if (empresa != null)
+                {
+                    db.Empresas.Remove(empresa);
+                    db.SaveChanges();
+                    TempData["SuccessMensaje"] = "Empresa eliminada correctamente.";
+                }
             }
-            return RedirectToAction("Create");
+            catch (Exception ex)
+            {
+                if (ex.InnerException?.InnerException?.Message.Contains("REFERENCE constraint") == true)
+                {
+                    TempData["ErrorMensaje"] = "No se puede modificar/eliminar por tener relaciones dependientes.";
+                }
+                else
+                {
+                    TempData["ErrorMensaje"] = "Ocurrió un error inesperado al eliminar la empresa.";
+                }
+            }
+            return RedirectToAction("Index");
         }
 
         protected override void Dispose(bool disposing)
