@@ -1,5 +1,4 @@
-﻿// JornadasController.cs (modificado para flujo automatizado de creación desde programación)
-using NominowApp.Helpers;
+﻿using NominowApp.Helpers;
 using NominowApp.Models;
 using System;
 using System.Collections.Generic;

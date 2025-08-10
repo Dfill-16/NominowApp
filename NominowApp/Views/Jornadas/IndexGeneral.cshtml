@@ -4,12 +4,13 @@
     var empleados = ViewBag.Empleados as List<SelectListItem>;
 }
 
-<h2 class="mb-6 text-2xl font-semibold">Jornadas Generales</h2>
+<h2 class="mb-8 text-3xl font-bold text-emerald-600">Jornadas Generales</h2>
 
 <!-- Filtro de Empleado -->
-<div class="mb-6">
-    <label for="filtroEmpleado" class="mb-2 block text-sm font-medium">Filtrar por empleado</label>
-    <select id="filtroEmpleado" class="w-full max-w-md rounded border border-gray-300 p-2">
+<div class="mb-8 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+    <label for="filtroEmpleado" class="text-base font-medium text-[#1F2937]">Filtrar por empleado</label>
+    <select id="filtroEmpleado"
+            class="w-full rounded-lg border border-gray-300 bg-white px-3 py-2 text-[#1F2937] shadow-sm transition duration-200 ease-in-out focus:border-emerald-500 focus:ring-2 focus:ring-emerald-400 focus:outline-none sm:w-64">
         <option value="todos">Todos</option>
         @foreach (var emp in empleados)
         {
@@ -25,45 +26,48 @@
         .GroupBy(j => new { j.fechaJornada.Year, j.fechaJornada.Month });
 }
 
-<div id="contenedorJornadas">
+<div id="contenedorJornadas" class="mb-8 space-y-6">
     @foreach (var grupo in jornadasPorMes)
     {
         var nombreMes = new DateTime(grupo.Key.Year, grupo.Key.Month, 1).ToString("MMMM yyyy", new System.Globalization.CultureInfo("es-ES"));
         var idCollapse = $"collapse_{grupo.Key.Year}_{grupo.Key.Month}";
-        var idBoton = $"boton_{grupo.Key.Year}_{grupo.Key.Month}";
-        <div class="mb-4 rounded-md border shadow">
+        <div class="overflow-hidden rounded-xl border border-gray-200 shadow-sm">
+
             <!-- Botón del collapse -->
             <button type="button"
-                    class="w-full bg-gray-100 p-3 text-left font-semibold hover:bg-gray-200 focus:outline-none"
+                    class="flex w-full items-center justify-between bg-emerald-600 p-4 text-left text-lg font-semibold text-white transition-colors duration-200 hover:bg-emerald-500 focus:outline-none"
                     onclick="document.getElementById('@idCollapse').classList.toggle('hidden')">
-                @nombreMes
+                <span>@nombreMes</span>
+                <svg class="h-5 w-5 text-white transition-transform duration-200" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
             </button>
 
             <!-- Contenido del collapse -->
-            <div id="@idCollapse" class="hidden p-4">
+            <div id="@idCollapse" class="hidden bg-[#F5F6FA] p-4">
                 <div class="overflow-x-auto">
-                    <table class="min-w-full table-auto border border-gray-300 text-sm">
-                        <thead class="bg-gray-200">
+                    <table class="min-w-full overflow-hidden rounded-lg border border-gray-200 text-sm">
+                        <thead class="bg-emerald-600 text-xs tracking-wider text-white uppercase">
                             <tr>
-                                <th class="p-2 text-left">Empleado</th>
-                                <th class="p-2 text-left">Fecha</th>
-                                <th class="p-2 text-left">Ingreso</th>
-                                <th class="p-2 text-left">Retiro</th>
-                                <th class="p-2 text-left">Horas Totales</th>
-                                <th class="p-2 text-left">Estado</th>
+                                <th class="px-4 py-2 text-left">Empleado</th>
+                                <th class="px-4 py-2 text-left">Fecha</th>
+                                <th class="px-4 py-2 text-left">Ingreso</th>
+                                <th class="px-4 py-2 text-left">Retiro</th>
+                                <th class="px-4 py-2 text-left">Horas Totales</th>
+                                <th class="px-4 py-2 text-left">Estado</th>
                             </tr>
                         </thead>
-                        <tbody>
+                        <tbody class="divide-y divide-gray-100">
                             @foreach (var jornada in grupo)
                             {
                                 var claseFila = $"fila-empleado fila-empleado-{jornada.Empleado.Empleado_id}";
-                                <tr class="@claseFila">
-                                    <td class="p-2">@jornada.Empleado.FullName</td>
-                                    <td class="p-2">@jornada.fechaJornada.ToString("dd/MM/yyyy")</td>
-                                    <td class="p-2">@(@jornada.Hora_ingreso?.ToString(@"hh\:mm"))</td>
-                                    <td class="p-2">@(@jornada.Hora_retiro?.ToString(@"hh\:mm"))</td>
-                                    <td class="p-2">@jornada.Horas_totales</td>
-                                    <td class="p-2">@jornada.Status</td>
+                                <tr class="@claseFila transition-colors duration-150 hover:bg-emerald-100">
+                                    <td class="px-4 py-2">@jornada.Empleado.FullName</td>
+                                    <td class="px-4 py-2">@jornada.fechaJornada.ToString("dd/MM/yyyy")</td>
+                                    <td class="px-4 py-2">@(@jornada.Hora_ingreso?.ToString(@"hh\:mm"))</td>
+                                    <td class="px-4 py-2">@(@jornada.Hora_retiro?.ToString(@"hh\:mm"))</td>
+                                    <td class="px-4 py-2">@jornada.Horas_totales</td>
+                                    <td class="px-4 py-2">@jornada.Status</td>
                                 </tr>
                             }
                         </tbody>
