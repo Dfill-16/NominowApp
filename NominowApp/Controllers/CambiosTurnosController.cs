@@ -49,7 +49,7 @@ namespace NominowApp.Controllers
         {
             var programaciones = db.ProgramacionesJornada
                 .Include(p => p.Turno) // ¡Importante para que Turno no sea null!
-                .Where(p => p.Empleado_id == empleadoId)
+                .Where(p => p.Empleado_id == empleadoId && p.Jornada == null && p.Fecha_programada >=  DateTime.Today)
                 .ToList() // Aquí EF ejecuta el SQL y pasa a memoria
                 .Select(p => new {
                     p.ProgramacionJornada_id,
@@ -72,6 +72,12 @@ namespace NominowApp.Controllers
             {
                 cambioTurno.FechaCambio = DateTime.Now;
 
+                var programacionesOrigen = db.ProgramacionesJornada.Include(p => p.Turno).Include(p => p.Empleado).Include(p => p.Jornada).Include(p => p.CambioTurnosDestino).Include(p => p.CambioTurnosOrigen)
+                    .Where(p => p.Empleado_id == cambioTurno.EmpleadoAnterior_id && p.Fecha_programada < DateTime.Today).ToList();
+
+                var programacionesDestino = db.ProgramacionesJornada.Include(p => p.Turno).Include(p => p.Empleado).Include(p => p.Jornada).Include(p => p.CambioTurnosDestino).Include(p => p.CambioTurnosOrigen)
+                    .Where(p => p.Empleado_id == cambioTurno.EmpleadoCambio_id && p.Fecha_programada < DateTime.Today).ToList();
+
                 var progOrigen = db.ProgramacionesJornada.Include("Turno").FirstOrDefault(p => p.ProgramacionJornada_id == cambioTurno.ProgramacionJornadaOrigen_id);
                 var progDestino = db.ProgramacionesJornada.Include("Turno").FirstOrDefault(p => p.ProgramacionJornada_id == cambioTurno.ProgramacionJornadaDestino_id);
 
@@ -85,7 +91,12 @@ namespace NominowApp.Controllers
                     progOrigen.Turno.HoraEntrada == progDestino.Turno.HoraEntrada &&
                     progOrigen.Turno.HoraSalida == progDestino.Turno.HoraSalida)
                 {
-                    ModelState.AddModelError("", "No puedes registrar un cambio entre programaciones con misma fecha y mismo turno. No tendría efecto.");
+                    ModelState.AddModelError("", "No puedes registrar un cambio entre programaciones con misma fecha y mismo turno.");
+                }
+
+                if (programacionesOrigen.Contains(progOrigen)) 
+                {
+                    ModelState.AddModelError("", "No puedes registrar un cambio, el empleado a ser reemplazado tiene programación para ese día.");
                 }
                 else
                 {
@@ -94,9 +105,11 @@ namespace NominowApp.Controllers
                         int temp = progOrigen.Empleado_id;
                         progOrigen.Empleado_id = progDestino.Empleado_id;
                         progDestino.Empleado_id = temp;
+                        progDestino.Cambio = true;
+                        progOrigen.Cambio = true;
 
                         db.CambiosTurno.Add(cambioTurno);
-                        db.SaveChanges(); // 👈 Aquí puede estallar
+                        db.SaveChanges();
                         return RedirectToAction("Index");
                     }
                     catch (System.Data.Entity.Validation.DbEntityValidationException ex)
@@ -108,18 +121,15 @@ namespace NominowApp.Controllers
                                 System.Diagnostics.Debug.WriteLine(
                                     $"Entidad: {validationErrors.Entry.Entity.GetType().Name}, Propiedad: {error.PropertyName}, Error: {error.ErrorMessage}"
                                 );
-                                // Opcionalmente también lo añades al ModelState para mostrarlo en la vista
+
                                 ModelState.AddModelError(error.PropertyName, error.ErrorMessage);
                             }
                         }
-
-                        // También puedes usarlo para dejar un breakpoint
-                        throw; // 👈 o quitar esto si solo quieres seguir mostrando la vista
+                        return View(cambioTurno);
                     }
                 }
             }
 
-            // Si algo falla, recargar listas
             ViewBag.EmpleadoAnterior_id = new SelectList(db.Empleados, "Empleado_id", "FullName", cambioTurno.EmpleadoAnterior_id);
             ViewBag.EmpleadoCambio_id = new SelectList(db.Empleados, "Empleado_id", "FullName", cambioTurno.EmpleadoCambio_id);
             ViewBag.ProgramacionJornadaOrigen_id = new SelectList(db.ProgramacionesJornada, "ProgramacionJornada_id", "InfoProgramacion", cambioTurno.ProgramacionJornadaOrigen_id);
