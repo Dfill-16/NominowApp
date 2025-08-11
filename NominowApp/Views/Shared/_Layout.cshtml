@@ -47,6 +47,12 @@
                 <li class="transition-transform hover:scale-110">
                     @Html.ActionLink("Contacto", "Contact", "Home", new { }, new { @class = "hover:underline" })
                 </li>
+                <li class="transition-transform hover:scale-110">
+                    @Html.ActionLink("Usuarios", "Create", "Usuarios", new { }, new { @class = "hover:underline" })
+                </li>
+                <li class="transition-transform hover:scale-110">
+                    @Html.ActionLink("Cerrar sesión", "Salir", "Usuarios", new { }, new { @class = "hover:underline text-red-500" })
+                </li>
             </ul>
         </div>
     </nav>

@@ -60,6 +60,20 @@ namespace NominowApp.Models
             .HasRequired(p => p.Jornada)
             .WithOptional(j => j.PagoTurno);
 
+            modelBuilder.Entity<Empleado>()
+            .HasOptional(e => e.Usuario)
+            .WithRequired(u => u.Empleado);
+
+            modelBuilder.Entity<Empleado>()
+            .Property(e => e.Usuario_id)
+            .HasColumnName("Usuario_id");
+
+
+            modelBuilder.Entity<Empleado>()
+            .Property(e => e.Correo)
+            .HasColumnName("Correo");
+
+            base.OnModelCreating(modelBuilder);
         }
 
         public DbSet<Empresa> Empresas { get; set; }
@@ -69,5 +83,6 @@ namespace NominowApp.Models
         public DbSet<CambioTurno> CambiosTurno { get; set; }
         public DbSet<Jornada> Jornadas { get; set; }
         public DbSet<PagoTurno> PagoTurno { get; set; }
+        public DbSet<Usuario> Usuarios { get; set; }
     }
 }

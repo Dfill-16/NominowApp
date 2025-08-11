@@ -35,6 +35,12 @@ namespace NominowApp.Models
         [Index("IndexCelular", IsUnique = true)]
         public string Celular { get; set; }
 
+        [Required(ErrorMessage = "El campo {0} es obligatorio")]
+        [DataType(DataType.EmailAddress)]
+        [StringLength(30, MinimumLength = 10,ErrorMessage = "El {0} del programa debe tener entre {2} y {1} caracteres")]
+        [Index("IndexCorreo", IsUnique = true)]
+        public string Correo { get; set; }
+
         [Required(ErrorMessage = "El campo {0} es obligatorio.")]
         [Range(1, 5, ErrorMessage = "El campo {0} debe ser un valor entre {1} y {2}")]
         [Display(Name ="Tipo de Riesgo Arl")]
@@ -65,12 +71,16 @@ namespace NominowApp.Models
         public Boolean AuxilioTransporte { get; set; }
 
         public decimal AuxilioTransporteValor { get; set; }
-
+        
         [Display(Name = "Empresa")]
         [Required(ErrorMessage = "El campo {0} es obligatorio.")]
         public int Empresa_id { get; set; }
         // Relación con la entidad Empresa
         public virtual Empresa Empresa { get; set; }
+
+        public int Usuario_id { get; set; }
+
+        public virtual Usuario Usuario { get; set; }
 
         public ICollection<ProgramacionJornada> ProgramacionJornadas { get; set; }
         public ICollection<CambioTurno> CambioTurnosOrigen { get; set; }

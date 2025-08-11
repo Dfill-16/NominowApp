@@ -1,0 +1,141 @@
+﻿@model NominowApp.Models.Usuario
+@{
+    ViewBag.Title = "Editar Usuario";
+    Layout = null;
+}
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>@ViewBag.Title - NominowApp</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="flex min-h-screen items-center justify-center bg-gradient-to-br from-emerald-50 to-emerald-100">
+
+    <div class="animate-fadeIn w-full max-w-lg transform rounded-xl bg-white p-8 shadow-2xl transition-all duration-500 hover:scale-[1.02]">
+
+        <!-- Encabezado -->
+        <div class="mb-8 text-center">
+            <div class="inline-flex h-16 w-16 animate-pulse items-center justify-center rounded-full bg-emerald-500 text-white shadow-lg">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4" />
+                </svg>
+            </div>
+            <h2 class="mt-4 text-2xl font-bold text-emerald-700">Editar Usuario</h2>
+            <p class="text-sm text-emerald-500">Actualiza la información del usuario seleccionado</p>
+        </div>
+
+        @using (Html.BeginForm("Edit", "Usuarios", FormMethod.Post, new { @class = "space-y-6" }))
+        {
+            @Html.AntiForgeryToken()
+            @Html.HiddenFor(m => m.LoginId)
+
+            <!-- Documento -->
+            <div>
+                @Html.LabelFor(m => m.Documento, new { @class = "block mb-1 text-sm font-medium text-emerald-700" })
+                @Html.TextBoxFor(m => m.Documento, new { @class = "w-full px-4 py-2 border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition" })
+                @Html.ValidationMessageFor(m => m.Documento, "", new { @class = "text-red-500 text-xs" })
+            </div>
+
+            <!-- Nombres -->
+            <div>
+                @Html.LabelFor(m => m.Nombres, new { @class = "block mb-1 text-sm font-medium text-emerald-700" })
+                @Html.TextBoxFor(m => m.Nombres, new { @class = "w-full px-4 py-2 border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition" })
+                @Html.ValidationMessageFor(m => m.Nombres, "", new { @class = "text-red-500 text-xs" })
+            </div>
+
+            <!-- Apellidos -->
+            <div>
+                @Html.LabelFor(m => m.Apellidos, new { @class = "block mb-1 text-sm font-medium text-emerald-700" })
+                @Html.TextBoxFor(m => m.Apellidos, new { @class = "w-full px-4 py-2 border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition" })
+                @Html.ValidationMessageFor(m => m.Apellidos, "", new { @class = "text-red-500 text-xs" })
+            </div>
+
+            <!-- Correo -->
+            <div>
+                @Html.LabelFor(m => m.Correo, new { @class = "block mb-1 text-sm font-medium text-emerald-700" })
+                @Html.TextBoxFor(m => m.Correo, new { @type = "email", @class = "w-full px-4 py-2 border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition" })
+                @Html.ValidationMessageFor(m => m.Correo, "", new { @class = "text-red-500 text-xs" })
+            </div>
+
+            <!-- Celular -->
+            <div>
+                @Html.LabelFor(m => m.Celular, new { @class = "block mb-1 text-sm font-medium text-emerald-700" })
+                @Html.TextBoxFor(m => m.Celular, new { @class = "w-full px-4 py-2 border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition" })
+                @Html.ValidationMessageFor(m => m.Celular, "", new { @class = "text-red-500 text-xs" })
+            </div>
+
+            <!-- Nombre de Usuario -->
+            <div>
+                @Html.LabelFor(m => m.NombreUsuario, new { @class = "block mb-1 text-sm font-medium text-emerald-700" })
+                @Html.TextBoxFor(m => m.NombreUsuario, new { @class = "w-full px-4 py-2 border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition" })
+                @Html.ValidationMessageFor(m => m.NombreUsuario, "", new { @class = "text-red-500 text-xs" })
+            </div>
+
+            <!-- Contraseña (opcional para editar) -->
+            <div>
+                @Html.LabelFor(m => m.Pass, "Nueva Contraseña (opcional)", new { @class = "block mb-1 text-sm font-medium text-emerald-700" })
+                @Html.PasswordFor(m => m.Pass, new { @class = "w-full px-4 py-2 border border-emerald-300 rounded-lg focus:ring-2 focus:ring-emerald-400 focus:border-emerald-400 transition", placeholder = "Dejar en blanco para no cambiar" })
+                @Html.ValidationMessageFor(m => m.Pass, "", new { @class = "text-red-500 text-xs" })
+            </div>
+
+            <!-- Rol -->
+            <div>
+                @Html.LabelFor(m => m.Permiso, new { @class = "block mb-1 text-sm font-medium text-emerald-700" })
+                @Html.DropDownListFor(m => m.Permiso, new SelectList(new[] {
+                    new { Value = "1", Text = "Administrador" },
+                    new { Value = "2", Text = "Supervisor" },
+                    new { Value = "3", Text = "Empleado" }
+                }, "Value", "Text"), "Seleccione permiso", new { @class = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" })
+                @Html.ValidationMessageFor(m => m.Permiso, "", new { @class = "text-red-500 text-xs" })
+            </div>
+
+            <!-- Mensaje de error -->
+            if (ViewBag.Mensaje != null)
+            {
+                <div class="rounded border-l-4 border-red-500 bg-red-100 p-3 text-sm text-red-700">
+                    @ViewBag.Mensaje
+                </div>
+            }
+
+            <!-- Botones -->
+            <div class="flex gap-3">
+                <button type="submit"
+                        class="flex-1 transform rounded-lg bg-emerald-500 py-2 text-white shadow-lg transition-all duration-300 ease-in-out hover:scale-[1.02] hover:bg-emerald-600">
+                    Guardar Cambios
+                </button>
+                <a href="@Url.Action("Index", "Usuarios")"
+                   class="flex-1 rounded-lg bg-gray-200 py-2 text-center text-gray-800 shadow transition-all duration-300 ease-in-out hover:bg-gray-300">
+                    Cancelar
+                </a>
+            </div>
+        }
+
+        <!-- Pie -->
+        <p class="mt-6 text-center text-xs text-gray-500">
+            © @DateTime.Now.Year NominowApp. Todos los derechos reservados.
+        </p>
+    </div>
+
+    <style>
+        @@keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .animate-fadeIn {
+            animation: fadeIn 0.6s ease-in-out;
+        }
+    </style>
+
+</body>
+</html>

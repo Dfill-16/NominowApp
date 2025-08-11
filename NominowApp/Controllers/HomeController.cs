@@ -1,4 +1,5 @@
-﻿using System;
+﻿using NominowApp.Permisos;
+using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Web;
@@ -6,6 +7,7 @@ using System.Web.Mvc;
 
 namespace NominowApp.Controllers
 {
+
     public class HomeController : Controller
     {
         public ActionResult Index()
@@ -28,6 +30,11 @@ namespace NominowApp.Controllers
         }
 
         public ActionResult Menu() 
+        {
+            return View();
+        }
+
+        public ActionResult ErrorPermiso() 
         {
             return View();
         }

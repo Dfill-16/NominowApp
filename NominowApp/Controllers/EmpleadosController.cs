@@ -49,7 +49,7 @@ namespace NominowApp.Controllers
         // más detalles, vea https://go.microsoft.com/fwlink/?LinkId=317598.
         [HttpPost]
         [ValidateAntiForgeryToken]
-        public ActionResult Create([Bind(Include = "Empleado_id,Nombre,Apellido,Cedula,Celular,TipoRiesgoArl,SalarioMensual,PorcentajeBonificacion,FondoPensiones,Empresa_id")] Empleado empleado)
+        public ActionResult Create([Bind(Include = "Empleado_id,Nombre,Apellido,Cedula,Celular,TipoRiesgoArl,SalarioMensual,Correo,PorcentajeBonificacion,FondoPensiones,Empresa_id")] Empleado empleado)
         {
             ViewBag.Empresa_id = new SelectList(db.Empresas, "Empresa_id", "Razon_social", empleado?.Empresa_id);
 
@@ -84,9 +84,20 @@ namespace NominowApp.Controllers
                 empleado.PorcentajeDeducciones += 2;
             }
 
+            Usuario user = new Usuario
+            {
+                Nombres = empleado.Nombre,
+                Apellidos = empleado.Apellido,
+                Documento = empleado.Cedula,
+                Correo = empleado.Correo,
+                Pass = "Nomi" + empleado.Cedula.Substring(0, 3), // Contraseña por defecto, se recomienda cambiarla después
+                Permiso = 3 // Permiso de empleado por defecto
+            };
+
             try
             {
                 db.Empleados.Add(empleado);
+                db.Usuarios.Add(user);
                 var empresa = db.Empresas.Find(empleado.Empresa_id);
                 if (empresa != null)
                 {
@@ -167,9 +178,32 @@ namespace NominowApp.Controllers
                 empleado.PorcentajeDeducciones += 2;
             }
 
-            try 
+            Usuario user = db.Usuarios.FirstOrDefault(u => u.Documento == empleado.Cedula);
+
+            if (user != null)
+            {
+                user.Nombres = empleado.Nombre;
+                user.Apellidos = empleado.Apellido;
+                user.Documento = empleado.Cedula;
+                user.Correo = empleado.Correo;
+            }
+            else
+            {
+                user = new Usuario
+                {
+                    Nombres = empleado.Nombre,
+                    Apellidos = empleado.Apellido,
+                    Documento = empleado.Cedula,
+                    Correo = empleado.Correo,
+                    Pass = "Nomi" + empleado.Cedula.Substring(0, 3), // Contraseña por defecto, se recomienda cambiarla después
+                    Permiso = 3 // Permiso de empleado por defecto
+                };
+            }
+
+            try
             {
                 db.Entry(empleado).State = EntityState.Modified;
+                db.Entry(user).State = EntityState.Modified;
                 db.SaveChanges();
                 TempData["SuccessMensaje"] = "Empleado editado correctamente.";
                 return RedirectToAction("Index");

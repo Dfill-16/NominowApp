@@ -1,0 +1,93 @@
+﻿@model NominowApp.Models.Usuario
+@{
+    ViewBag.Title = "Crear Usuario";
+    Layout = "~/Views/Shared/_Layout.cshtml";
+}
+
+<section class="animate-fade-in-up mx-auto w-11/12 max-w-3xl py-8">
+    <div class="rounded-lg bg-white p-6 shadow-lg">
+        <h1 class="mb-4 text-2xl font-bold text-emerald-600">Crear Usuario</h1>
+
+        @using (Html.BeginForm("Create", "Usuarios", FormMethod.Post, new { @class = "space-y-4" }))
+        {
+            @Html.AntiForgeryToken()
+
+            <div class="grid grid-cols-1 gap-4 md:grid-cols-2">
+                <div>
+                    @Html.LabelFor(m => m.Documento, new { @class = "block text-sm font-medium text-gray-700" })
+                    @Html.TextBoxFor(m => m.Documento, new { @class = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-emerald-400 focus:border-emerald-400" })
+                    @Html.ValidationMessageFor(m => m.Documento, "", new { @class = "text-red-600 text-sm" })
+                </div>
+
+                <div>
+                    @Html.LabelFor(m => m.NombreUsuario, new { @class = "block text-sm font-medium text-gray-700" })
+                    @Html.TextBoxFor(m => m.NombreUsuario, new { @class = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2 focus:ring-emerald-400 focus:border-emerald-400" })
+                    @Html.ValidationMessageFor(m => m.NombreUsuario, "", new { @class = "text-red-600 text-sm" })
+                </div>
+
+                <div>
+                    @Html.LabelFor(m => m.Nombres, new { @class = "block text-sm font-medium text-gray-700" })
+                    @Html.TextBoxFor(m => m.Nombres, new { @class = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" })
+                    @Html.ValidationMessageFor(m => m.Nombres, "", new { @class = "text-red-600 text-sm" })
+                </div>
+
+                <div>
+                    @Html.LabelFor(m => m.Apellidos, new { @class = "block text-sm font-medium text-gray-700" })
+                    @Html.TextBoxFor(m => m.Apellidos, new { @class = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" })
+                    @Html.ValidationMessageFor(m => m.Apellidos, "", new { @class = "text-red-600 text-sm" })
+                </div>
+
+                <div class="md:col-span-2">
+                    @Html.LabelFor(m => m.Correo, new { @class = "block text-sm font-medium text-gray-700" })
+                    @Html.TextBoxFor(m => m.Correo, new { @type = "email", @class = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" })
+                    @Html.ValidationMessageFor(m => m.Correo, "", new { @class = "text-red-600 text-sm" })
+                </div>
+
+                <div>
+                    @Html.LabelFor(m => m.Pass, new { @class = "block text-sm font-medium text-gray-700" })
+                    @Html.PasswordFor(m => m.Pass, new { @class = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2", id = "Pass" })
+                    @Html.ValidationMessageFor(m => m.Pass, "", new { @class = "text-red-600 text-sm" })
+                </div>
+
+                <div>
+                    <label class="block text-sm font-medium text-gray-700">Confirmar contraseña</label>
+                    <input type="password" id="ConfirmPass" name="ConfirmPass" class="mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" />
+                    <p id="passError" class="mt-1 hidden text-sm text-red-600">Las contraseñas no coinciden.</p>
+                </div>
+
+                <div>
+                    @Html.LabelFor(m => m.Permiso, new { @class = "block text-sm font-medium text-gray-700" })
+                    @* Si tienes lista de permisos en controlador la puedes pasar por ViewBag.Permisos (SelectList). Aquí pongo un select simple *@
+                    @Html.DropDownListFor(m => m.Permiso, new SelectList(new[] {
+                        new { Value = "1", Text = "Administrador" },
+                        new { Value = "2", Text = "Supervisor" },
+                        new { Value = "3", Text = "Empleado" }
+                    }, "Value", "Text"), "Seleccione permiso", new { @class = "mt-1 block w-full rounded-md border border-gray-300 px-3 py-2" })
+                    @Html.ValidationMessageFor(m => m.Permiso, "", new { @class = "text-red-600 text-sm" })
+                </div>
+            </div>
+
+            <div class="mt-4 flex justify-end gap-3">
+                <a href="@Url.Action("Index", "Usuarios")" class="inline-block rounded-md border border-gray-300 px-4 py-2 text-gray-700 hover:bg-gray-50">Ver usuarios</a>
+                <button id="btnSubmit" type="submit" class="inline-block rounded-md bg-emerald-600 px-4 py-2 text-white hover:bg-emerald-500">Guardar</button>
+            </div>
+        }
+    </div>
+</section>
+
+@section Scripts {
+    <script>
+        // Validación de contraseña en cliente (simple)
+        document.getElementById('btnSubmit').addEventListener('click', function (e) {
+            var pass = document.getElementById('Pass').value;
+            var confirm = document.getElementById('ConfirmPass').value;
+            var err = document.getElementById('passError');
+            if (pass !== confirm) {
+                e.preventDefault();
+                err.classList.remove('hidden');
+            } else {
+                err.classList.add('hidden');
+            }
+        });
+    </script>
+}

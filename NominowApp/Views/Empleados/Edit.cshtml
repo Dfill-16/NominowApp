@@ -69,6 +69,12 @@
             </div>
 
             <div class="col-span-1">
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Correo</label>
+                @Html.EditorFor(model => model.Correo, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Correo electrónico" } })
+                @Html.ValidationMessageFor(model => model.Correo, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
+            <div class="col-span-1">
                 <label class="mb-1 block text-sm font-semibold text-gray-700">Celular</label>
                 @Html.EditorFor(model => model.Celular, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Número de celular" } })
                 @Html.ValidationMessageFor(model => model.Celular, "", new { @class = "text-red-500 text-sm mt-1" })

@@ -69,6 +69,12 @@
                 @Html.ValidationMessageFor(model => model.Cedula, "", new { @class = "text-red-500 text-sm mt-1" })
             </div>
 
+            <div>
+                <label class="mb-1 block text-sm font-semibold text-gray-700">Correo</label>
+                @Html.EditorFor(model => model.Correo, new { htmlAttributes = new { @class = "bg-gray-100 text-black rounded-md p-2 w-full border border-gray-300 focus:ring-emerald-500", placeholder = "Correo electrónico" } })
+                @Html.ValidationMessageFor(model => model.Correo, "", new { @class = "text-red-500 text-sm mt-1" })
+            </div>
+
             <!-- Campo: Celular -->
             <div>
                 <label class="mb-1 block text-sm font-semibold text-gray-700">Celular</label>

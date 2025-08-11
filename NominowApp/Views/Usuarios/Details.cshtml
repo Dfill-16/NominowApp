@@ -1,0 +1,47 @@
+﻿@model NominowApp.Models.Usuario
+
+@{
+    ViewBag.Title = "Detalle de Usuario";
+}
+
+<div class="mx-auto max-w-3xl rounded bg-white p-6 shadow-md">
+    <h1 class="text-esmeralda-700 mb-6 text-2xl font-semibold">Detalle del Usuario</h1>
+
+    <div class="space-y-4">
+        <div class="flex">
+            <span class="w-48 font-semibold text-gray-700">Nombre completo:</span>
+            <span>@Model.FullName</span>
+        </div>
+
+        <div class="flex">
+            <span class="w-48 font-semibold text-gray-700">Email:</span>
+            <span>@Model.Correo</span>
+        </div>
+
+        <div class="flex">
+            <span class="w-48 font-semibold text-gray-700">Celular:</span>
+            <span>@Model.Celular</span>
+        </div>
+        
+        <div class="flex">
+            <span class="w-48 font-semibold text-gray-700">Permiso:</span>
+            <span>@Model.Permiso</span>
+        </div>
+        
+        <div class="flex">
+            <span class="w-48 font-semibold text-gray-700">Nombre de usuario:</span>
+            <span>@Model.NombreUsuario</span>
+        </div>
+    </div>
+
+    <div class="mt-8 flex space-x-4">
+        <a href="@Url.Action("Edit", "Usuarios", new { id = Model.LoginId })"
+           class="rounded bg-yellow-500 px-4 py-2 text-white shadow transition hover:bg-yellow-600">
+            Editar
+        </a>
+        <a href="@Url.Action("Index", "Usuarios")"
+           class="rounded bg-gray-300 px-4 py-2 text-gray-800 shadow transition hover:bg-gray-400">
+            Volver al listado
+        </a>
+    </div>
+</div>
